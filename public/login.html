@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login — LED Board</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F5F8FF;
+      --panel: #FFFFFF;
+      --text: #0D1B2A;
+      --muted: #5A6A82;
+      --accent: #29d66f;
+      --border: #DDE6F5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-page);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+    .card {
+      width: min(460px, calc(100vw - 32px));
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(13, 27, 42, .08);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+    }
+    p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px 14px;
+      text-align: center;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    label {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+    .button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #0b1510;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .help {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .error {
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 71, 87, 0.14);
+      color: #ff678f;
+      display: none;
+    }
+    .error.show { display: block; }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    :root {
+      --bg-page: #F5F8FF;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EEF4FF;
+      --border: #DDE6F5;
+      --border-focus: #0078FF;
+      --text-primary: #0D1B2A;
+      --text-secondary: #5A6A82;
+      --accent: #0078FF;
+      --accent-hover: #185FA5;
+      --accent-light: #E6F1FF;
+      --green: #00C48C;
+      --green-light: #E0FFF5;
+      --red: #E53935;
+      --red-light: #FFEBEA;
+      --radius-md: 10px;
+      --radius-xl: 18px;
+    }
+    body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .card {
+      width: 420px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(13, 27, 42, .08);
+    }
+    .card::before {
+      content: 'LED Manager';
+      display: block;
+      text-align: center;
+      color: var(--accent);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    h1 {
+      color: var(--text-primary);
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+    }
+    p {
+      color: var(--text-secondary);
+      font-size: 13px;
+      text-align: center;
+    }
+    .tabs {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+    }
+    .tab {
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-weight: 500;
+    }
+    .tab.active {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(13, 27, 42, .08);
+    }
+    label {
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    input, select {
+      height: 42px;
+      background: var(--bg-surface) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius-md) !important;
+      color: var(--text-primary) !important;
+      font: 14px 'Inter', sans-serif !important;
+      padding: 0 14px !important;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+    .button {
+      height: 42px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      padding: 0 14px;
+      transition: .15s;
+    }
+    .button:hover { background: var(--accent-hover); }
+    #adminBtn, #subBtn, #back-login-btn {
+      background: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid var(--border) !important;
+    }
+    .help, .help a {
+      color: var(--accent) !important;
+      font-size: 13px;
+    }
+    .help a { text-decoration: none; }
+    .help a:hover { text-decoration: underline; }
+    .error {
+      background: var(--red-light);
+      border: 1px solid #FFCDD2;
+      color: #B71C1C;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    #forgot-help {
+      background: var(--green-light);
+      color: #065F46;
+      border-radius: var(--radius-md);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" id="tab-signin">Sign In</div>
+      <div class="tab" id="tab-signup">Sign Up</div>
+    </div>
+    <h1 id="form-title">Sign in to LED Editor</h1>
+    <p id="form-subtitle">Use your email and password to access the editor.</p>
+
+    <div id="form-fields">
+      <label>Email<input type="email" id="email" autocomplete="username" /></label>
+      <label>Password<input type="password" id="password" autocomplete="current-password" /></label>
+      <div style="display:flex; gap:10px; margin-bottom:10px;">
+        <button type="button" onclick="setRole('admin')" id="adminBtn" class="button" style="margin-top:0; padding:10px;">Admin</button>
+        <button type="button" onclick="setRole('subadmin')" id="subBtn" class="button" style="margin-top:0; padding:10px;">Subadmin</button>
+      </div>
+      <div id="signup-extra" style="display:none;">
+        <label>Username<input type="text" id="username" autocomplete="name" /></label>
+        <label>Role
+          <select id="role" style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--border); background:var(--bg-surface); color:var(--text-primary); font-size:1rem; outline:none;">
+            <option value="admin">Admin</option>
+            <option value="subadmin" selected>Subadmin</option>
+          </select>
+        </label>
+      </div>
+      <button class="button" id="submit-btn">Sign In</button>
+      <p class="help" id="forgot-link-wrap"><a href="#" id="forgot-link" style="color:var(--accent)">Forgot Password?</a></p>
+      <div class="error" id="form-error"></div>
+      <p class="help" id="help-text">First user can sign up. Existing users should sign in.</p>
+    </div>
+    <div id="forgot-fields" style="display:none;">
+      <label>Email<input type="email" id="forgotEmail" autocomplete="email" /></label>
+      <label>New Password<input type="password" id="newPassword" autocomplete="new-password" /></label>
+      <label>Confirm Password<input type="password" id="confirmPassword" autocomplete="new-password" /></label>
+      <button class="button" id="forgot-btn">Update Password</button>
+      <button class="button" id="back-login-btn" style="margin-top:8px;background:var(--bg-surface);color:var(--text-primary);">Back to Login</button>
+      <div class="error" id="forgot-error"></div>
+      <p class="help" id="forgot-help"></p>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+    const tabSignin = document.getElementById('tab-signin');
+    const tabSignup = document.getElementById('tab-signup');
+    const formTitle = document.getElementById('form-title');
+    const formSubtitle = document.getElementById('form-subtitle');
+    const signupExtra = document.getElementById('signup-extra');
+    const submitBtn = document.getElementById('submit-btn');
+    const formError = document.getElementById('form-error');
+    const helpText = document.getElementById('help-text');
+    const formFields = document.getElementById('form-fields');
+    const forgotFields = document.getElementById('forgot-fields');
+    const forgotLink = document.getElementById('forgot-link');
+    const forgotBtn = document.getElementById('forgot-btn');
+    const backLoginBtn = document.getElementById('back-login-btn');
+    const forgotError = document.getElementById('forgot-error');
+    const forgotHelp = document.getElementById('forgot-help');
+
+    let mode = 'signin';
+
+    function clearSessionArtifacts() {
+      localStorage.removeItem('led_app_token');
+      localStorage.removeItem('led_last_board_slug');
+      localStorage.removeItem('led_admin_token');
+      sessionStorage.removeItem('led_board_image_data');
+      sessionStorage.removeItem('led_edit_board_image_data');
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      tabSignin.classList.toggle('active', mode === 'signin');
+      tabSignup.classList.toggle('active', mode === 'signup');
+      formTitle.textContent = mode === 'signin' ? 'Sign in to LED Editor' : 'Create your first admin account';
+      formSubtitle.textContent = mode === 'signin'
+        ? 'Use your email and password to access the editor.'
+        : 'If this is the first account, it will become admin.';
+      signupExtra.style.display = mode === 'signup' ? 'block' : 'none';
+      submitBtn.textContent = mode === 'signin' ? 'Sign In' : 'Sign Up';
+      helpText.textContent = mode === 'signin'
+        ? 'First user can sign up. Existing users should sign in.'
+        : 'The first created account becomes admin. Later signups require admin token.';
+      formError.classList.remove('show');
+      forgotFields.style.display = 'none';
+      formFields.style.display = 'block';
+      document.getElementById('forgot-link-wrap').style.display = mode === 'signin' ? 'block' : 'none';
+    }
+
+    function setRole(role) {
+      document.getElementById('adminBtn').style.opacity = role === 'admin' ? '1' : '0.5';
+      document.getElementById('subBtn').style.opacity = role === 'subadmin' ? '1' : '0.5';
+    }
+
+    tabSignin.addEventListener('click', () => setMode('signin'));
+    tabSignup.addEventListener('click', () => setMode('signup'));
+    setRole('admin');
+
+    async function submitForm() {
+      formError.classList.remove('show');
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const username = document.getElementById('username').value.trim();
+      const role = document.getElementById('role') ? document.getElementById('role').value : 'subadmin';
+
+      if (!email || !password || (mode === 'signup' && !username)) {
+        formError.textContent = 'Please fill in all required fields.';
+        formError.classList.add('show');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = mode === 'signin' ? 'Signing in…' : 'Creating…';
+
+      try {
+        const url = mode === 'signin' ? '/api/auth/signin' : '/api/auth/signup';
+        const payload = { email, password };
+        if (mode === 'signup') {
+          payload.username = username;
+          payload.role = role;
+        }
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || data.error || 'Request failed');
+
+        if (mode === 'signin') {
+          clearSessionArtifacts();
+          localStorage.setItem('led_app_token', data.token);
+          const backendRole = data?.user?.role;
+          if (backendRole === 'admin') {
+            window.location.href = '/admin';
+          } else if (backendRole === 'subadmin') {
+            window.location.href = '/editor';
+          } else {
+            throw new Error('Unknown role');
+          }
+        } else {
+          submitBtn.textContent = 'Signed up ✓';
+          setTimeout(() => setMode('signin'), 800);
+        }
+      } catch (err) {
+        formError.textContent = err.message;
+        formError.classList.add('show');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = mode === 'signin' ? 'Sign In' : 'Sign Up';
+      }
+    }
+
+    submitBtn.addEventListener('click', submitForm);
+    forgotLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      formFields.style.display = 'none';
+      forgotFields.style.display = 'block';
+      formTitle.textContent = 'Create New Password';
+      formSubtitle.textContent = 'Enter email and set a new password directly.';
+    });
+    backLoginBtn.addEventListener('click', () => {
+      forgotFields.style.display = 'none';
+      formFields.style.display = 'block';
+      setMode('signin');
+    });
+    async function resetDirect() {
+      forgotError.classList.remove('show');
+      forgotHelp.textContent = '';
+      try {
+        const email = document.getElementById('forgotEmail').value.trim();
+        const password = document.getElementById('newPassword').value;
+        const confirm = document.getElementById('confirmPassword').value;
+        if (password !== confirm) {
+          throw new Error('Passwords do not match');
+        }
+        const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Failed to update password');
+        forgotHelp.textContent = 'Password updated successfully';
+        setTimeout(() => {
+          forgotFields.style.display = 'none';
+          formFields.style.display = 'block';
+          setMode('signin');
+        }, 900);
+      } catch (err) {
+        forgotError.textContent = err.message;
+        forgotError.classList.add('show');
+      }
+    }
+    forgotBtn.addEventListener('click', resetDirect);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') submitForm();
+    });
+
+    if (localStorage.getItem('led_app_token')) {
+      window.location.href = '/admin';
+    }
+  </script>
+</body>
+</html>

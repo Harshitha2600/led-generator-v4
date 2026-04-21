@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LED Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F8FF;
+  --s1: #FFFFFF;
+  --s2: #EEF4FF;
+  --s3: #FFFFFF;
+  --border: #DDE6F5;
+  --border2: #DDE6F5;
+  --accent: #00c3ff;
+  --accent-dim: rgba(0,195,255,.10);
+  --accent-glow: rgba(0,195,255,.25);
+  --green: #00e676;
+  --green-dim: rgba(0,230,118,.10);
+  --red: #ff3d3d;
+  --red-dim: rgba(255,61,61,.10);
+  --orange: #ff8c00;
+  --orange-dim: rgba(255,140,0,.10);
+  --purple: #b57aff;
+  --purple-dim: rgba(181,122,255,.10);
+  --text: #0D1B2A;
+  --text2: #5A6A82;
+  --text3: #5A6A82;
+  --font: 'DM Sans', sans-serif;
+  --head: 'Syne', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { font-size:16px; overflow-x:hidden; }
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  min-height:100vh;
+  display:flex;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background: var(--s1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top:0; left:0; bottom:0;
+  z-index: 100;
+  transition: transform .25s ease;
+}
+
+.sidebar-logo {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--head);
+  font-size: .75rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -.5px;
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+.logo-text {
+  font-family: var(--head);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.logo-sub {
+  font-size: .65rem;
+  font-weight: 400;
+  color: var(--text3);
+  font-family: var(--font);
+  margin-top: 1px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-size: .6rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 10px 10px 4px;
+  margin-top: 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all .15s;
+  color: var(--text2);
+  font-size: .875rem;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+}
+
+.nav-item:hover {
+  background: var(--s2);
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid rgba(0,195,255,.15);
+}
+
+.nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+.nav-item .nav-badge {
+  margin-left: auto;
+  font-size: .65rem;
+  font-family: var(--mono);
+  background: var(--s3);
+  padding: 2px 7px;
+  border-radius: 20px;
+  color: var(--text3);
+}
+.nav-item.active .nav-badge { background: var(--accent-dim); color: var(--accent); }
+
+.sidebar-footer {
+  padding: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--s2);
+}
+
+.user-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-glow);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.user-info { flex:1; overflow: hidden; }
+.user-name { font-size: .78rem; font-weight: 600; white-space: nowrap; overflow:hidden; text-overflow:ellipsis; }
+.user-role {
+  font-size: .6rem;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 1px;
+}
+
+.role-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+}
+.role-dot.sub { background: var(--orange); }
+
+.btn-logout {
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  font-size: .9rem;
+  transition: color .15s;
+}
+.btn-logout:hover { color: var(--red); }
+
+/* ── MAIN ── */
+.main {
+  margin-left: 240px;
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  background: var(--s1);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-family: var(--head);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.topbar-crumb {
+  font-size: .75rem;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all .15s;
+  white-space: nowrap;
+  font-family: var(--font);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: #33ceff; box-shadow: 0 0 16px var(--accent-glow); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border-color: var(--border2);
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-danger {
+  background: var(--red-dim);
+  color: var(--red);
+  border-color: rgba(255,61,61,.25);
+}
+.btn-danger:hover { background: rgba(255,61,61,.2); }
+
+.btn-success {
+  background: var(--green-dim);
+  color: var(--green);
+  border-color: rgba(0,230,118,.25);
+}
+.btn-success:hover { background: rgba(0,230,118,.2); }
+
+.btn-sm { padding: 5px 11px; font-size: .74rem; }
+.btn-icon { padding: 6px 8px; }
+
+/* ── CONTENT ── */
+.content {
+  padding: 24px;
+  flex: 1;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── STATS ROW ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+
+.stat-card:hover { border-color: var(--border2); }
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.stat-card.blue::before { background: var(--accent); }
+.stat-card.green::before { background: var(--green); }
+.stat-card.orange::before { background: var(--orange); }
+.stat-card.purple::before { background: var(--purple); }
+
+.stat-label {
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+
+.stat-value {
+  font-family: var(--head);
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1;
+}
+
+.stat-sub {
+  font-size: .72rem;
+  color: var(--text3);
+  margin-top: 5px;
+  font-family: var(--mono);
+}
+
+.stat-icon {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  font-size: 1.5rem;
+  opacity: .2;
+}
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: var(--head);
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.section-count {
+  font-size: .7rem;
+  font-family: var(--mono);
+  background: var(--s2);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 20px;
+  color: var(--text3);
+}
+
+.section-actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* ── SEARCH BAR ── */
+.search-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.search-input {
+  flex: 1;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  color: var(--text);
+  font-size: .83rem;
+  font-family: var(--font);
+  outline: none;
+  transition: border-color .15s;
+}
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+
+.filter-select {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  color: var(--text2);
+  font-size: .78rem;
+  font-family: var(--font);
+  outline: none;
+  cursor: pointer;
+}
+.filter-select:focus { border-color: var(--accent); }
+
+/* ── TABLE ── */
+.table-wrap {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .82rem;
+}
+
+thead { background: var(--s2); }
+
+th {
+  padding: 11px 16px;
+  text-align: left;
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text2);
+}
+
+tbody tr:last-child td { border-bottom: none; }
+
+tbody tr {
+  transition: background .12s;
+}
+tbody tr:hover { background: var(--s2); }
+
+.td-main { color: var(--text); font-weight: 500; }
+.td-mono { font-family: var(--mono); font-size: .78rem; color: var(--accent); }
+.td-muted { color: var(--text3); font-size: .77rem; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.badge-blue { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(0,195,255,.2); }
+.badge-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,230,118,.2); }
+.badge-orange { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(255,140,0,.2); }
+.badge-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,61,61,.2); }
+.badge-purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(181,122,255,.2); }
+.badge-gray { background: var(--s3); color: var(--text3); border: 1px solid var(--border); }
+
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* ── ACTION BUTTONS IN TABLE ── */
+.table-actions { display: flex; gap: 5px; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center;
+  padding: 52px 24px;
+  color: var(--text3);
+}
+.empty-state .empty-icon { font-size: 2rem; margin-bottom: 12px; opacity: .4; }
+.empty-state h3 { font-size: .9rem; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.empty-state p { font-size: .8rem; }
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 27, 42, 0.15);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--s1);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(16px);
+  transition: transform .2s;
+  box-shadow: 0 24px 64px rgba(13, 27, 42, .12);
+}
+
+.modal-overlay.open .modal { transform: translateY(0); }
+
+.modal-header {
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-title {
+  font-family: var(--head);
+  font-size: .95rem;
+  font-weight: 800;
+}
+
+.modal-close {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 5px;
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: color .15s;
+}
+.modal-close:hover { color: var(--text); }
+
+.modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+
+.modal-footer {
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* ── FORM ── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+
+.form-label {
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+
+.form-input, .form-select, .form-textarea {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 13px;
+  color: var(--text);
+  font-size: .85rem;
+  font-family: var(--font);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  width: 100%;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,195,255,.08);
+}
+
+.form-input::placeholder { color: var(--text3); }
+.form-select { cursor: pointer; }
+.form-textarea { min-height: 80px; resize: vertical; }
+
+.form-hint { font-size: .7rem; color: var(--text3); margin-top: 2px; }
+
+/* ── BOARD PREVIEW CHIP ── */
+.board-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.board-thumb {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  width: 48px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .45rem;
+  font-weight: 700;
+  color: var(--accent);
+  overflow: hidden;
+  flex-shrink: 0;
+  font-family: var(--mono);
+}
+
+.board-info {}
+.board-slug { font-family: var(--mono); font-size: .78rem; color: var(--accent); }
+.board-size { font-size: .7rem; color: var(--text3); margin-top: 1px; }
+
+/* ── LOGIN PAGE ── */
+#login-page {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px 32px;
+  box-shadow: 0 20px 60px rgba(13, 27, 42, .08);
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-logo .logo-icon {
+  width: 48px; height: 48px;
+  font-size: 1rem;
+  margin: 0 auto 10px;
+}
+
+.login-title {
+  font-family: var(--head);
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.login-sub { text-align: center; color: var(--text3); font-size: .82rem; margin-bottom: 26px; }
+
+.login-form { display: flex; flex-direction: column; gap: 14px; }
+
+.error-msg {
+  background: var(--red-dim);
+  border: 1px solid rgba(255,61,61,.25);
+  color: var(--red);
+  font-size: .78rem;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  display: none;
+}
+.error-msg.show { display: block; }
+
+.success-msg {
+  background: var(--green-dim);
+  border: 1px solid rgba(0,230,118,.25);
+  color: var(--green);
+  font-size: .78rem;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  display: none;
+}
+.success-msg.show { display: block; }
+
+/* ── TOAST ── */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: var(--s1);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 11px 16px;
+  font-size: .82rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 12px 32px rgba(13, 27, 42, .12);
+  animation: slideIn .2s ease;
+  min-width: 240px;
+  max-width: 340px;
+}
+
+.toast.success { border-color: rgba(0,230,118,.3); }
+.toast.error { border-color: rgba(255,61,61,.3); }
+.toast.success::before { content: '✓'; color: var(--green); font-weight: 700; }
+.toast.error::before { content: '✕'; color: var(--red); font-weight: 700; }
+
+@keyframes slideIn {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ── CONFIRM DIALOG ── */
+.confirm-dialog .modal { max-width: 380px; }
+
+.confirm-icon {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--red-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  border: 1px solid rgba(255,61,61,.25);
+}
+
+.confirm-text { font-size: .87rem; color: var(--text2); line-height: 1.5; }
+.confirm-bold { color: var(--text); font-weight: 600; }
+
+/* ── RESPONSIVE ── */
+.hamburger {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .main { margin-left: 0; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .hamburger { display: block; }
+  .form-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .content { padding: 16px; }
+  table { font-size: .75rem; }
+  th, td { padding: 9px 12px; }
+}
+
+/* ── LOADING SPINNER ── */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── OVERLAY for sidebar close ── */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 27, 42, .15);
+  z-index: 99;
+}
+.sidebar-overlay.open { display: block; }
+
+/* ── BOARD URL LINK ── */
+.copy-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: .75rem;
+  background: var(--accent-dim);
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(0,195,255,.15);
+  transition: background .15s;
+  max-width: 180px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.copy-url:hover { background: rgba(0,195,255,.18); }
+
+/* ── VIEW TOGGLE (subadmin can only see own boards) ── */
+.view-toggle {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.view-toggle button {
+  background: transparent;
+  border: none;
+  padding: 7px 14px;
+  font-size: .76rem;
+  font-weight: 600;
+  color: var(--text3);
+  cursor: pointer;
+  transition: all .15s;
+  font-family: var(--font);
+}
+.view-toggle button.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ── DETAIL TABLE SPACING ── */
+.lines-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 220px;
+}
+
+.line-chip {
+  font-size: .72rem;
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.line-chip span {
+  font-family: var(--mono);
+  font-size: .65rem;
+  color: var(--text3);
+  margin-right: 4px;
+}
+
+/* ── PAGINATION ── */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--s1);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.page-info { font-size: .75rem; color: var(--text3); font-family: var(--mono); }
+.page-btns { display: flex; gap: 4px; }
+.page-btn {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: .75rem;
+  transition: all .12s;
+  font-family: var(--font);
+}
+.page-btn:hover { border-color: var(--accent); color: var(--accent); }
+.page-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.page-btn:disabled { opacity: .35; cursor: not-allowed; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg-page: #F5F8FF;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EEF4FF;
+  --border: #DDE6F5;
+  --border-focus: #0078FF;
+  --text-primary: #0D1B2A;
+  --text-secondary: #5A6A82;
+  --accent: #0078FF;
+  --accent-hover: #185FA5;
+  --accent-light: #E6F1FF;
+  --green: #00C48C;
+  --green-light: #E0FFF5;
+  --orange: #FF9500;
+  --orange-light: #FFF4E0;
+  --purple: #7C3AED;
+  --purple-light: #F0EBFF;
+  --red: #E53935;
+  --red-light: #FFEBEA;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --bg: var(--bg-page);
+  --s1: var(--bg-surface);
+  --s2: var(--bg-subtle);
+  --s3: var(--bg-surface);
+  --border2: var(--border);
+  --text: var(--text-primary);
+  --text2: var(--text-secondary);
+  --text3: var(--text-secondary);
+  --font: 'Inter', sans-serif;
+  --head: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { letter-spacing: 0; }
+html { background: var(--bg-page); }
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-subtle); }
+::-webkit-scrollbar-thumb { background: #B5D4F4; border-radius: 6px; }
+
+.sidebar {
+  width: 220px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+}
+.main { margin-left: 220px; background: var(--bg-page); }
+.sidebar-logo { padding: 18px 16px; border-bottom: 1px solid var(--border); }
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--bg-surface);
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  box-shadow: none;
+  border-radius: var(--radius-md);
+}
+.logo-text { color: var(--accent); font-size: 16px; font-weight: 700; }
+.logo-sub { color: var(--text-secondary); font-size: 11px; }
+.nav-section-label {
+  padding: 20px 16px 4px;
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--text-secondary);
+}
+.sidebar-nav { padding: 8px 10px; }
+.nav-item {
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  padding: 9px 16px;
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+.nav-item:hover {
+  background: var(--bg-subtle);
+  color: var(--accent);
+}
+.nav-item.active {
+  background: var(--bg-subtle);
+  color: var(--accent);
+  border: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.nav-item .nav-badge {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 20px;
+  padding: 1px 8px;
+  font-size: 11px;
+}
+.sidebar-footer {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  padding: 14px;
+}
+.user-chip { background: var(--bg-surface); padding: 0; }
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  background: var(--accent-light);
+  border: 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.user-name { color: var(--text-primary); font-size: 13px; }
+.user-role span:last-child {
+  display: inline-flex;
+  background: var(--green-light);
+  color: #065F46;
+  border-radius: 20px;
+  padding: 1px 8px;
+}
+.role-dot { display: none; }
+
+.topbar {
+  height: 56px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+.topbar-title { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+.topbar-crumb { color: var(--text-secondary); font-family: 'Inter', sans-serif; font-size: 13px; }
+.content { padding: 24px; }
+
+.btn {
+  border-radius: var(--radius-md);
+  min-height: 38px;
+  font-weight: 500;
+  transition: .15s;
+  box-shadow: none;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-hover); box-shadow: none; }
+.btn-ghost {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+.btn-ghost:hover { background: var(--bg-subtle); color: var(--accent); border-color: var(--border); }
+.btn-danger {
+  background: var(--red-light);
+  color: var(--red);
+  border-color: #FFCDD2;
+}
+.btn-danger:hover { background: #FFCDD2; }
+
+.stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  box-shadow: none;
+}
+.stat-card::before { height: 4px; border-radius: 0; }
+.stat-card.blue::before { background: var(--accent); }
+.stat-card.green::before { background: var(--green); }
+.stat-card.orange::before { background: var(--orange); }
+.stat-card.purple::before { background: var(--purple); }
+.stat-label, .form-label, th {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .07em;
+}
+.stat-value { color: var(--text-primary); font-size: 28px; font-weight: 700; }
+.stat-sub, .td-muted, .form-hint, .board-size, .line-chip { color: var(--text-secondary); }
+.stat-icon { color: currentColor; opacity: .7; }
+
+.section-title { color: var(--text-primary); font-size: 16px; font-weight: 600; }
+.section-count {
+  background: var(--accent-light);
+  color: var(--accent);
+  border: 1px solid #B5D4F4;
+  border-radius: 20px;
+  font-size: 11px;
+}
+.search-input, .filter-select, .form-input, .form-select, .form-textarea {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  min-height: 40px;
+}
+.search-input { height: 38px; }
+.search-input:focus, .filter-select:focus, .form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+.search-input::placeholder, .form-input::placeholder { color: var(--text-secondary); }
+
+.table-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+thead { background: var(--bg-subtle); }
+th { height: 38px; border-bottom: 1px solid var(--border); }
+td {
+  height: 56px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--bg-subtle);
+  color: var(--text-primary);
+}
+tbody tr:hover, tbody tr:hover td { background: #F7FAFF; }
+.td-main { color: var(--text-primary); }
+.td-mono, .board-slug {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: #185FA5;
+  font-weight: 500;
+}
+.board-thumb {
+  width: 40px;
+  height: 24px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+.board-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.badge {
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.badge::before { display: none; }
+.badge-blue { background: var(--accent-light); color: var(--accent); border: 1px solid #B5D4F4; }
+.badge-purple { background: var(--purple-light); color: var(--purple); border: 1px solid #C4B5FD; }
+.badge-green { background: var(--green-light); color: #065F46; border: 1px solid #6EE7B7; }
+.badge-orange { background: var(--orange-light); color: #92400E; border: 1px solid #FCD34D; }
+.badge-red { background: var(--red-light); color: var(--red); border: 1px solid #FFCDD2; }
+.badge-gray { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border); }
+.table-actions .btn {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.table-actions .btn:hover { background: var(--bg-subtle); color: var(--accent); }
+.table-actions .btn-danger:hover { color: var(--red); background: var(--red-light); }
+
+.modal-overlay { background: rgba(13, 27, 42, 0.15); backdrop-filter: none; }
+.modal {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  max-width: 480px;
+  padding: 0;
+  box-shadow: 0 24px 70px rgba(13, 27, 42, .12);
+}
+.modal-header { padding: 24px 32px 16px; border-bottom: 1px solid var(--border); }
+.modal-title { color: var(--text-primary); font-size: 18px; font-weight: 600; }
+.modal-close { color: var(--text-secondary); }
+.modal-close:hover { color: var(--red); }
+.modal-body { padding: 24px 32px; }
+.modal-footer { padding: 16px 32px 32px; border-top: 0; }
+.form-row { grid-template-columns: 1fr 1fr; gap: 14px; }
+#bm-image-wrap, #ebm-image-wrap, #bm-video-wrap, #ebm-video-wrap, #bm-ledart-wrap, #ebm-ledart-wrap {
+  border: 1px dashed #B5D4F4;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  padding: 16px;
+}
+#bm-image-preview, #ebm-image-preview {
+  width: 100% !important;
+  max-width: 360px;
+  height: auto !important;
+  aspect-ratio: 5 / 3;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.upload-progress {
+  height: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.upload-progress span {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: var(--accent);
+  transition: width .15s ease;
+}
+
+#login-page {
+  background: var(--bg-page);
+}
+.login-card {
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 40px;
+  box-shadow: 0 20px 60px rgba(13, 27, 42, .08);
+}
+.login-title { color: var(--text-primary); font-size: 22px; font-weight: 700; }
+.login-sub { color: var(--text-secondary); font-size: 13px; }
+.error-msg {
+  background: var(--red-light);
+  border: 1px solid #FFCDD2;
+  color: #B71C1C;
+  border-radius: var(--radius-md);
+}
+.success-msg {
+  background: var(--green-light);
+  border: 1px solid #6EE7B7;
+  color: #065F46;
+  border-radius: var(--radius-md);
+}
+.toast {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  box-shadow: 0 12px 32px rgba(13, 27, 42, .12);
+}
+.confirm-icon { background: var(--red-light); border-color: #FFCDD2; color: var(--red); }
+.sidebar-overlay.open { background: rgba(13, 27, 42, .15); }
+.page-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+.page-btn.active, .page-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+@media (max-width: 900px) {
+  .main { margin-left: 0; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN PAGE ── -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">LED</div>
+    </div>
+    <div class="login-title">Admin Dashboard</div>
+    <p class="login-sub">Sign in to manage boards and users</p>
+    <div class="login-form">
+      <div id="login-error" class="error-msg"></div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input id="login-email" type="email" class="form-input" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="login-password" type="password" class="form-input" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button id="login-btn" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="doLogin()">
+        Sign In
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SIDEBAR ── -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">
+      <div class="logo-icon">LED</div>
+      <div>
+        <div class="logo-text">LED Manager</div>
+        <div class="logo-sub">Admin Dashboard</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <button class="nav-item active" data-tab="boards" onclick="switchTab('boards', this)">
+      <span class="nav-icon">📋</span>
+      <span>All Boards</span>
+      <span class="nav-badge" id="nav-boards-count">—</span>
+    </button>
+
+    <div class="nav-section-label" id="nav-users-section">Users</div>
+    <button class="nav-item" id="nav-users-btn" data-tab="users" onclick="switchTab('users', this)">
+      <span class="nav-icon">👥</span>
+      <span>Manage Users</span>
+      <span class="nav-badge" id="nav-users-count">—</span>
+    </button>
+    <button class="nav-item" id="nav-create-user-btn" data-tab="create-user" onclick="switchTab('create-user', this)">
+      <span class="nav-icon">➕</span>
+      <span>Add User</span>
+    </button>
+
+    <div class="nav-section-label">Settings</div>
+    <a href="/editor" class="nav-item">
+      <span class="nav-icon">🏠</span>
+      <span>Open Editor</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-avatar" id="sidebar-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-username">Loading…</div>
+        <div class="user-role">
+          <span class="role-dot" id="sidebar-role-dot"></span>
+          <span id="sidebar-role">—</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()" title="Sign out">⎋</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="main">
+  <div class="topbar">
+    <button class="hamburger" onclick="openSidebar()">☰</button>
+    <div>
+      <div class="topbar-title" id="topbar-title">All Boards</div>
+      <div class="topbar-crumb" id="topbar-crumb">led-admin / boards</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="logoutUser()">Switch Account</button>
+      <button class="btn btn-primary btn-sm" id="topbar-action-btn" onclick="openCreateBoardModal()">
+        + New Board
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── BOARDS TAB ── -->
+    <div id="tab-boards" class="tab-panel active">
+      <div class="stats-grid" id="boards-stats">
+        <div class="stat-card blue">
+          <div class="stat-icon">📋</div>
+          <div class="stat-label">Total Boards</div>
+          <div class="stat-value" id="stat-total">—</div>
+          <div class="stat-sub">all created boards</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">👁</div>
+          <div class="stat-label">Total Views</div>
+          <div class="stat-value" id="stat-views">—</div>
+          <div class="stat-sub">across all boards</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">📅</div>
+          <div class="stat-label">Today</div>
+          <div class="stat-value" id="stat-today">—</div>
+          <div class="stat-sub">boards created today</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">🖥</div>
+          <div class="stat-label">Image Boards</div>
+          <div class="stat-value" id="stat-image">—</div>
+          <div class="stat-sub">with image content</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Boards</div>
+        <div class="section-count" id="boards-count-label">0</div>
+        <div class="section-actions">
+          <button class="btn btn-primary btn-sm" onclick="openCreateBoardModal()">+ New Board</button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" class="search-input" id="board-search" placeholder="🔍  Search by slug or content…" oninput="filterBoards()">
+        <select class="filter-select" id="board-type-filter" onchange="filterBoards()">
+          <option value="">All Types</option>
+          <option value="text">Text Boards</option>
+          <option value="image">Image Boards</option>
+          <option value="video">Video Boards</option>
+          <option value="led-art">LED Art Boards</option>
+        </select>
+        <select class="filter-select" id="board-sort" onchange="filterBoards()">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="views">Most Views</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table id="boards-table">
+          <thead>
+            <tr>
+              <th>Board</th>
+              <th>Type</th>
+              <th>Mode</th>
+              <th>Size</th>
+              <th>Content</th>
+              <th>Views</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="boards-tbody">
+            <tr><td colspan="8"><div class="empty-state"><div class="spinner" style="margin:0 auto"></div></div></td></tr>
+          </tbody>
+        </table>
+        <div class="pagination" id="boards-pagination" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- ── USERS TAB ── -->
+    <div id="tab-users" class="tab-panel">
+      <div class="stats-grid" id="users-stats">
+        <div class="stat-card blue">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value" id="stat-users-total">—</div>
+          <div class="stat-sub">registered accounts</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Active</div>
+          <div class="stat-value" id="stat-users-active">—</div>
+          <div class="stat-sub">enabled accounts</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">🔑</div>
+          <div class="stat-label">Admins</div>
+          <div class="stat-value" id="stat-users-admins">—</div>
+          <div class="stat-sub">admin-role users</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">🛡</div>
+          <div class="stat-label">Sub-Admins</div>
+          <div class="stat-value" id="stat-users-subs">—</div>
+          <div class="stat-sub">sub-admin accounts</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Users</div>
+        <div class="section-count" id="users-count-label">0</div>
+        <div class="section-actions">
+          <button class="btn btn-primary btn-sm" onclick="switchTab('create-user', document.querySelector('[data-tab=create-user]'))">+ Add User</button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" class="search-input" id="user-search" placeholder="🔍  Search by username or email…" oninput="filterUsers()">
+        <select class="filter-select" id="user-role-filter" onchange="filterUsers()">
+          <option value="">All Roles</option>
+          <option value="admin">Admin</option>
+          <option value="subadmin">Sub-Admin</option>
+        </select>
+        <select class="filter-select" id="user-status-filter" onchange="filterUsers()">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="6"><div class="empty-state"><div class="spinner" style="margin:0 auto"></div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── CREATE USER TAB ── -->
+    <div id="tab-create-user" class="tab-panel">
+      <div style="max-width:500px">
+        <div class="section-header" style="margin-bottom:20px">
+          <div class="section-title">Create New User</div>
+        </div>
+
+        <div class="table-wrap" style="padding:24px">
+          <div id="create-user-error" class="error-msg" style="margin-bottom:12px"></div>
+          <div id="create-user-success" class="success-msg" style="margin-bottom:12px"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" id="cu-username" class="form-input" placeholder="johndoe">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Role</label>
+                <select id="cu-role" class="form-select">
+                  <option value="subadmin">Sub-Admin</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" id="cu-email" class="form-input" placeholder="john@example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input type="password" id="cu-password" class="form-input" placeholder="Min 6 characters">
+            </div>
+            <button class="btn btn-primary" style="align-self:flex-start;padding:10px 24px" onclick="createUser()">
+              Create User
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ── TOAST CONTAINER ── -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ── BOARD MODAL ── -->
+<div class="modal-overlay" id="board-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="board-modal-title">Create Board</div>
+      <button class="modal-close" onclick="closeModal('board-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="board-modal-error" class="error-msg"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Content Type</label>
+          <select id="bm-type" class="form-select" onchange="toggleCreateBoardType()">
+            <option value="text">Text</option>
+            <option value="image">Image</option>
+            <option value="video">Video</option>
+            <option value="led-art">LED Art</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Display Mode</label>
+          <select id="bm-display-mode" class="form-select">
+            <option value="led">LED</option>
+            <option value="plain">Plain</option>
+            <option value="scroll-left">Scroll Left</option>
+            <option value="scroll-right">Scroll Right</option>
+            <option value="static">Static</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Width (ft)</label>
+          <input type="number" id="bm-width" class="form-input" placeholder="e.g. 10" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Height (ft)</label>
+          <input type="number" id="bm-height" class="form-input" placeholder="e.g. 4" min="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Pixel Pitch (mm)</label>
+          <input type="number" id="bm-pitch" class="form-input" placeholder="e.g. 10" min="1" value="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pitch Code</label>
+          <input type="text" id="bm-pitch-code" class="form-input" placeholder="e.g. P10" value="P10">
+        </div>
+      </div>
+      <div class="form-group full" id="bm-assign-group">
+        <label class="form-label">Assign To Subadmin</label>
+        <select id="bm-assigned-to" class="form-select">
+          <option value="">Unassigned</option>
+        </select>
+      </div>
+      <div class="form-group full" id="bm-slug-group">
+        <label class="form-label">Custom Slug <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+        <input type="text" id="bm-slug" class="form-input" placeholder="auto-generated if blank">
+        <div class="form-hint">Letters and numbers only. Leave empty to auto-generate.</div>
+      </div>
+      <div class="form-group full" id="bm-text-wrap">
+        <label class="form-label">Text Lines</label>
+        <div id="bm-lines" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="form-row" style="margin-top:10px">
+          <div class="form-group">
+            <label class="form-label">Font Color</label>
+            <input type="color" id="bm-font-color" class="form-input" value="#ffffff">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Scroll Speed</label>
+            <input type="range" id="bm-scroll-speed" min="1" max="10" value="5">
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="align-self:flex-start;margin-top:6px" onclick="addBoardLine()">+ Add Line</button>
+      </div>
+      <div class="form-group full" id="bm-image-wrap" style="display:none;">
+        <label class="form-label">Image Upload</label>
+        <input type="file" id="bm-image-input" class="form-input" accept="image/*" onchange="handleCreateImageUpload(event)">
+        <div id="bm-image-preview" class="board-thumb" style="width:120px;height:72px;margin-top:8px;"></div>
+      </div>
+      <div class="form-group full" id="bm-video-wrap" style="display:none;">
+        <label class="form-label">Video Upload</label>
+        <input type="file" id="bm-video-input" class="form-input" accept="video/mp4,video/webm,video/quicktime" onchange="handleCreateVideoUpload(event)">
+        <div class="upload-progress"><span id="bm-video-progress"></span></div>
+      </div>
+      <div class="form-group full" id="bm-ledart-wrap" style="display:none;">
+        <label class="form-label">LED Art</label>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Pattern</label>
+            <select id="bm-led-pattern" class="form-select">
+              <option value="rainbow">Rainbow</option>
+              <option value="wave">Wave</option>
+              <option value="pulse">Pulse</option>
+              <option value="solid">Solid</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Speed</label>
+            <input type="range" id="bm-led-speed" min="1" max="10" value="5">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Primary</label>
+            <input type="color" id="bm-led-primary" class="form-input" value="#0078ff">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Secondary</label>
+            <input type="color" id="bm-led-secondary" class="form-input" value="#00c48c">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('board-modal')">Cancel</button>
+      <button class="btn btn-primary" id="board-modal-save-btn" onclick="saveBoard()">Create Board</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDIT BOARD MODAL ── -->
+<div class="modal-overlay" id="edit-board-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Board</div>
+      <button class="modal-close" onclick="closeModal('edit-board-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="edit-board-error" class="error-msg"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Content Type</label>
+          <select id="ebm-type" class="form-select" onchange="toggleEditBoardType()">
+            <option value="text">Text</option>
+            <option value="image">Image</option>
+            <option value="video">Video</option>
+            <option value="led-art">LED Art</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Display Mode</label>
+          <select id="ebm-display-mode" class="form-select">
+            <option value="led">LED</option>
+            <option value="plain">Plain</option>
+            <option value="scroll-left">Scroll Left</option>
+            <option value="scroll-right">Scroll Right</option>
+            <option value="static">Static</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Width (ft)</label>
+          <input type="number" id="ebm-width" class="form-input" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Height (ft)</label>
+          <input type="number" id="ebm-height" class="form-input" min="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Pixel Pitch (mm)</label>
+          <input type="number" id="ebm-pitch" class="form-input" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pitch Code</label>
+          <input type="text" id="ebm-pitch-code" class="form-input">
+        </div>
+      </div>
+      <div class="form-group full" id="ebm-assign-group">
+        <label class="form-label">Assign To Subadmin</label>
+        <select id="ebm-assigned-to" class="form-select">
+          <option value="">Unassigned</option>
+        </select>
+      </div>
+      <div class="form-group full" id="ebm-text-wrap">
+        <label class="form-label">Text Lines</label>
+        <div id="ebm-lines" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="form-row" style="margin-top:10px">
+          <div class="form-group">
+            <label class="form-label">Font Color</label>
+            <input type="color" id="ebm-font-color" class="form-input" value="#ffffff">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Scroll Speed</label>
+            <input type="range" id="ebm-scroll-speed" min="1" max="10" value="5">
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="align-self:flex-start;margin-top:6px" onclick="addEditBoardLine()">+ Add Line</button>
+      </div>
+      <div class="form-group full" id="ebm-image-wrap" style="display:none;">
+        <label class="form-label">Image Upload</label>
+        <input type="file" id="ebm-image-input" class="form-input" accept="image/*" onchange="handleEditImageUpload(event)">
+        <div id="ebm-image-preview" class="board-thumb" style="width:120px;height:72px;margin-top:8px;"></div>
+      </div>
+      <div class="form-group full" id="ebm-video-wrap" style="display:none;">
+        <label class="form-label">Video Upload</label>
+        <input type="file" id="ebm-video-input" class="form-input" accept="video/mp4,video/webm,video/quicktime" onchange="handleEditVideoUpload(event)">
+        <div class="upload-progress"><span id="ebm-video-progress"></span></div>
+      </div>
+      <div class="form-group full" id="ebm-ledart-wrap" style="display:none;">
+        <label class="form-label">LED Art</label>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Pattern</label>
+            <select id="ebm-led-pattern" class="form-select">
+              <option value="rainbow">Rainbow</option>
+              <option value="wave">Wave</option>
+              <option value="pulse">Pulse</option>
+              <option value="solid">Solid</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Speed</label>
+            <input type="range" id="ebm-led-speed" min="1" max="10" value="5">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Primary</label>
+            <input type="color" id="ebm-led-primary" class="form-input" value="#0078ff">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Secondary</label>
+            <input type="color" id="ebm-led-secondary" class="form-input" value="#00c48c">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('edit-board-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditBoard()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDIT USER MODAL ── -->
+<div class="modal-overlay" id="edit-user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit User</div>
+      <button class="modal-close" onclick="closeModal('edit-user-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="edit-user-error" class="error-msg"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" id="eum-username" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select id="eum-role" class="form-select">
+            <option value="subadmin">Sub-Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Email</label>
+        <input type="email" id="eum-email" class="form-input">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">New Password <span style="color:var(--text3);font-weight:400">(leave blank to keep)</span></label>
+        <input type="password" id="eum-password" class="form-input" placeholder="••••••••">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Status</label>
+        <select id="eum-active" class="form-select">
+          <option value="true">Active</option>
+          <option value="false">Inactive / Suspended</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('edit-user-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditUser()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONFIRM DELETE ── -->
+<div class="modal-overlay confirm-dialog" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="confirm-icon">🗑</div>
+      <div class="modal-title" id="confirm-title">Confirm Delete</div>
+      <button class="modal-close" onclick="closeModal('confirm-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-text" id="confirm-text">Are you sure?</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirm-modal')">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let currentUser = null;
+let allBoards = [];
+let allUsers  = [];
+let subadmins = [];
+let filteredBoards = [];
+let currentPage = 1;
+const PAGE_SIZE = 12;
+let editingBoardSlug = null;
+let editingUserId    = null;
+let boardImageData = '';
+let editBoardImageData = '';
+let boardVideoData = '';
+let editBoardVideoData = '';
+
+const API_BASE = window.location.origin;
+
+// ── AUTH ──
+function getToken() { return localStorage.getItem('led_app_token'); }
+function setToken(t) { localStorage.setItem('led_app_token', t); }
+function clearToken() { localStorage.removeItem('led_app_token'); }
+
+function authHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + getToken()
+  };
+}
+
+async function doLogin() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-error');
+  const btn      = document.getElementById('login-btn');
+
+  errEl.classList.remove('show');
+  if (!email || !password) { errEl.textContent = 'Email and password required.'; errEl.classList.add('show'); return; }
+
+  btn.textContent = 'Signing in…';
+  btn.disabled = true;
+
+  try {
+    const res  = await fetch(`${API_BASE}/api/auth/signin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    setToken(data.token);
+    currentUser = data.user;
+    showDashboard();
+  } catch(e) {
+    errEl.textContent = e.message;
+    errEl.classList.add('show');
+  } finally {
+    btn.textContent = 'Sign In';
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('login-password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+document.getElementById('login-email').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+function doLogout() {
+  logoutUser();
+}
+
+function logoutUser() {
+  localStorage.removeItem('led_app_token');
+  localStorage.removeItem('led_last_board_slug');
+  localStorage.removeItem('led_admin_token');
+  sessionStorage.removeItem('led_board_image_data');
+  sessionStorage.removeItem('led_edit_board_image_data');
+  window.location.href = '/login';
+}
+
+function showDashboard() {
+  document.getElementById('login-page').style.display = 'none';
+  updateSidebarUser();
+  applyRoleVisibility();
+  loadBoards();
+  if (currentUser.role === 'admin') loadUsers();
+}
+
+function updateSidebarUser() {
+  const u = currentUser;
+  if (!u) return;
+  document.getElementById('sidebar-username').textContent = u.username || u.email;
+  document.getElementById('sidebar-avatar').textContent   = (u.username || u.email)[0].toUpperCase();
+  document.getElementById('sidebar-role').textContent     = u.role === 'admin' ? 'Admin' : 'Sub-Admin';
+  const dot = document.getElementById('sidebar-role-dot');
+  dot.className = 'role-dot' + (u.role !== 'admin' ? ' sub' : '');
+}
+
+function applyRoleVisibility() {
+  const isAdmin = currentUser?.role === 'admin';
+  document.getElementById('nav-users-section').style.display  = isAdmin ? '' : 'none';
+  document.getElementById('nav-users-btn').style.display      = isAdmin ? '' : 'none';
+  document.getElementById('nav-create-user-btn').style.display = isAdmin ? '' : 'none';
+  document.getElementById('bm-assign-group').style.display = isAdmin ? '' : 'none';
+  document.getElementById('ebm-assign-group').style.display = isAdmin ? '' : 'none';
+}
+
+function renderSubadminOptions(selectedCreateId = '', selectedEditId = '') {
+  const createSelect = document.getElementById('bm-assigned-to');
+  const editSelect = document.getElementById('ebm-assigned-to');
+  if (!createSelect || !editSelect) return;
+  const options = ['<option value="">Unassigned</option>'];
+  subadmins.forEach((u) => {
+    options.push(`<option value="${u._id}">${escH(u.username || u.email)}</option>`);
+  });
+  createSelect.innerHTML = options.join('');
+  editSelect.innerHTML = options.join('');
+  if (selectedCreateId) createSelect.value = String(selectedCreateId);
+  if (selectedEditId) editSelect.value = String(selectedEditId);
+}
+
+function currentUserId() {
+  return String(currentUser?._id || currentUser?.id || '');
+}
+
+function canEditBoard(board) {
+  if (!currentUser || !board) return false;
+  if (currentUser.role === 'admin') return true;
+  const userId = currentUserId();
+  const assignedId = String(board.assignedTo?._id || board.assignedTo || '');
+  const subadminId = String(board.subadminId?._id || board.subadminId || '');
+  return assignedId === userId || subadminId === userId;
+}
+
+// ── AUTO LOGIN ──
+(async function tryAutoLogin() {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const res  = await fetch(`${API_BASE}/api/auth/me`, { headers: { Authorization: 'Bearer ' + token } });
+    const data = await res.json();
+    if (!res.ok || !data.success) { clearToken(); return; }
+    currentUser = data.user;
+    showDashboard();
+  } catch { clearToken(); }
+})();
+
+// ── TABS ──
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  const titles = { boards: 'All Boards', users: 'Manage Users', 'create-user': 'Add User' };
+  const crumbs = { boards: 'led-admin / boards', users: 'led-admin / users', 'create-user': 'led-admin / users / new' };
+  const actions = { boards: '+ New Board', users: '', 'create-user': '' };
+
+  document.getElementById('topbar-title').textContent  = titles[tabName] || tabName;
+  document.getElementById('topbar-crumb').textContent  = crumbs[tabName] || '';
+  const topBtn = document.getElementById('topbar-action-btn');
+  if (tabName === 'boards') { topBtn.style.display = ''; topBtn.textContent = '+ New Board'; }
+  else { topBtn.style.display = 'none'; }
+
+  closeSidebar();
+}
+
+// ── SIDEBAR ──
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebar-overlay').classList.add('open'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebar-overlay').classList.remove('open'); }
+
+// ── MODALS ──
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
+});
+
+[
+  ['bm-width', 'bm-image-preview', 'bm-height'],
+  ['bm-height', 'bm-image-preview', 'bm-width'],
+  ['ebm-width', 'ebm-image-preview', 'ebm-height'],
+  ['ebm-height', 'ebm-image-preview', 'ebm-width'],
+].forEach(([fieldId, previewId]) => {
+  const field = document.getElementById(fieldId);
+  if (field) field.addEventListener('input', () => {
+    if (previewId === 'bm-image-preview') updateImagePreviewAspect(previewId, 'bm-width', 'bm-height');
+    else updateImagePreviewAspect(previewId, 'ebm-width', 'ebm-height');
+  });
+});
+
+// ── TOAST ──
+function toast(msg, type = 'success') {
+  const tc  = document.getElementById('toast-container');
+  const div = document.createElement('div');
+  div.className = 'toast ' + type;
+  div.textContent = msg;
+  tc.appendChild(div);
+  setTimeout(() => div.remove(), 3400);
+}
+
+// ── CONFIRM ──
+function confirmDelete(title, text, onOk) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-text').innerHTML    = text;
+  const btn = document.getElementById('confirm-ok-btn');
+  btn.onclick = () => { closeModal('confirm-modal'); onOk(); };
+  openModal('confirm-modal');
+}
+
+// ────────────────────────────────
+// ── BOARDS ──
+// ────────────────────────────────
+async function loadBoards() {
+  try {
+    const res  = await fetch(`${API_BASE}/api/boards`, { headers: authHeaders() });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error);
+    allBoards = data.boards || [];
+    filteredBoards = [...allBoards];
+    await renderBoardStats();
+    renderBoards();
+  } catch(e) {
+    document.getElementById('boards-tbody').innerHTML =
+      `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">⚠️</div><h3>Failed to load boards</h3><p>${e.message}</p></div></td></tr>`;
+  }
+}
+
+async function renderBoardStats() {
+  const total = allBoards.length;
+  const today = allBoards.filter(b => isToday(b.createdAt)).length;
+  const images = allBoards.filter(b => b.imageData).length;
+  let views = allBoards.reduce((s, b) => s + (b.views || 0), 0);
+  try {
+    const res = await fetch(`${API_BASE}/api/boards/stats/dashboard/summary`, { headers: authHeaders() });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      views = data.stats.totalViews || 0;
+      if (currentUser?.role === 'admin') {
+        document.getElementById('stat-users-total').textContent = data.stats.totalUsers || 0;
+      }
+    }
+  } catch (_err) {
+    // fall back to local sum
+  }
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-views').textContent = views.toLocaleString();
+  document.getElementById('stat-today').textContent = today;
+  document.getElementById('stat-image').textContent = images;
+  document.getElementById('nav-boards-count').textContent = total;
+}
+
+function resolveImageSrc(value) {
+  const raw = String(value || '').trim().replace(/\\/g, '/');
+  if (!raw) return '';
+  if (/^(data:|https?:\/\/|\/)/i.test(raw)) return raw;
+  const parts = raw.split('/').filter(Boolean);
+  const uploadsIndex = parts.findIndex((part) => part.toLowerCase() === 'uploads');
+  const relativeParts = uploadsIndex >= 0 ? parts.slice(uploadsIndex + 1) : parts;
+  return `/uploads/${relativeParts.map(encodeURIComponent).join('/')}`;
+}
+
+function updateImagePreviewAspect(previewId, widthId, heightId) {
+  const preview = document.getElementById(previewId);
+  if (!preview) return;
+  const width = Math.max(1, Number(document.getElementById(widthId)?.value) || 5);
+  const height = Math.max(1, Number(document.getElementById(heightId)?.value) || 3);
+  preview.style.aspectRatio = `${width} / ${height}`;
+}
+
+function setImagePreview(previewId, src, widthId, heightId) {
+  const preview = document.getElementById(previewId);
+  if (!preview) return;
+  updateImagePreviewAspect(previewId, widthId, heightId);
+  preview.innerHTML = src ? `<img src="${src}" alt="Board image preview">` : '';
+}
+
+function uploadFile(file, type, progressId) {
+  return new Promise((resolve, reject) => {
+    const progress = document.getElementById(progressId);
+    if (progress) progress.style.width = '0%';
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}/api/uploads?type=${encodeURIComponent(type)}`);
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name || `${type}-upload`));
+    const token = getToken();
+    if (token) xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+    xhr.upload.onprogress = (event) => {
+      if (progress && event.lengthComputable) {
+        progress.style.width = `${Math.round((event.loaded / event.total) * 100)}%`;
+      }
+    };
+    xhr.onload = () => {
+      try {
+        const data = JSON.parse(xhr.responseText || '{}');
+        if (xhr.status >= 200 && xhr.status < 300 && data.url) {
+          if (progress) progress.style.width = '100%';
+          resolve(data.url);
+        } else {
+          reject(new Error(data.error || 'Upload failed'));
+        }
+      } catch (err) {
+        reject(err);
+      }
+    };
+    xhr.onerror = () => reject(new Error('Upload failed'));
+    xhr.send(file);
+  });
+}
+
+function isToday(dateStr) {
+  const d = new Date(dateStr);
+  const n = new Date();
+  return d.getDate() === n.getDate() && d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear();
+}
+
+function filterBoards() {
+  const q     = document.getElementById('board-search').value.toLowerCase();
+  const type  = document.getElementById('board-type-filter').value;
+  const sort  = document.getElementById('board-sort').value;
+
+  filteredBoards = allBoards.filter(b => {
+    const matchQ = !q || b.slug.includes(q) || (b.lines || []).some(l => l.text.toLowerCase().includes(q));
+    const matchT = !type || (type === 'text' ? !['image', 'video', 'led-art'].includes(String(b.type)) : String(b.type) === type);
+    return matchQ && matchT;
+  });
+
+  if (sort === 'oldest')   filteredBoards.sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
+  else if (sort === 'views') filteredBoards.sort((a,b) => (b.views||0) - (a.views||0));
+  else                     filteredBoards.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  currentPage = 1;
+  renderBoards();
+}
+
+function renderBoards() {
+  const tbody  = document.getElementById('boards-tbody');
+  const total  = filteredBoards.length;
+  const pages  = Math.ceil(total / PAGE_SIZE);
+  const start  = (currentPage - 1) * PAGE_SIZE;
+  const slice  = filteredBoards.slice(start, start + PAGE_SIZE);
+
+  document.getElementById('boards-count-label').textContent = total + ' board' + (total !== 1 ? 's' : '');
+
+  if (!slice.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📋</div><h3>No boards found</h3><p>Try a different search or create a new board.</p></div></td></tr>`;
+    document.getElementById('boards-pagination').style.display = 'none';
+    return;
+  }
+
+  tbody.innerHTML = slice.map(b => {
+    const imageSrc = resolveImageSrc(b.imageUrl || b.imageData);
+    const boardType = ['image', 'video', 'led-art'].includes(String(b.type)) ? String(b.type) : 'text';
+    const isImage = boardType === 'image' && !!imageSrc;
+    const boardMode = String(b.displayMode || 'led');
+    const width = Number(b.width || b.widthFt || 8);
+    const height = Number(b.height || b.heightFt || 4);
+    const linesSnippet = boardType === 'image'
+      ? '<span class="badge badge-purple">Image Board</span>'
+      : boardType === 'video'
+      ? '<span class="badge badge-orange">Video Board</span>'
+      : boardType === 'led-art'
+      ? '<span class="badge badge-green">LED Art</span>'
+      : (b.textLines || b.lines || []).slice(0, 2).map(l => `<div class="line-chip"><span>T</span>${escH(l.text)}</div>`).join('') +
+        ((b.textLines || b.lines || []).length > 2 ? `<div class="line-chip" style="color:var(--text3)">+${(b.textLines || b.lines || []).length - 2} more</div>` : '');
+
+    return `<tr>
+      <td>
+        <div class="board-preview">
+          <div class="board-thumb">${isImage ? `<img src="${imageSrc}" alt="${escH(b.slug)}">` : `${width}×${height}`}</div>
+          <div class="board-info">
+            <div class="board-slug">${escH(b.slug)}</div>
+            <div class="board-size">${width}ft × ${height}ft · ${b.pitchCode || 'P10'}</div>
+          </div>
+        </div>
+      </td>
+      <td>${boardType === 'image' ? '<span class="badge badge-purple">Image</span>' : boardType === 'video' ? '<span class="badge badge-orange">Video</span>' : boardType === 'led-art' ? '<span class="badge badge-green">LED Art</span>' : '<span class="badge badge-blue">Text</span>'}</td>
+      <td>${boardMode === 'plain' ? '<span class="badge badge-orange">Plain</span>' : '<span class="badge badge-green">LED</span>'}</td>
+      <td class="td-muted">${width}×${height}ft<br><span style="font-family:var(--mono);font-size:.7rem">${b.pitchCode || 'P10'} · ${b.pixelPitch||10}mm</span></td>
+      <td>
+        <div class="lines-preview">${linesSnippet}</div>
+      </td>
+      <td class="td-mono">${(b.views || 0).toLocaleString()}</td>
+      <td class="td-muted">${fmtDate(b.createdAt)}</td>
+      <td>
+        <div class="table-actions">
+          <a href="/board/${b.slug}?preview=1" target="_blank" class="btn btn-ghost btn-sm btn-icon" title="Preview">👁</a>
+          <button class="btn btn-ghost btn-sm" onclick="copyURL('${b.slug}')" title="Copy URL">🔗</button>
+          ${canEditBoard(b) ? `<button class="btn btn-ghost btn-sm" onclick="openEditBoard('${b.slug}')" title="Edit">✏️</button>` : ''}
+          ${currentUser?.role === 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteBoard('${b.slug}')" title="Delete">🗑</button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Pagination
+  const pg = document.getElementById('boards-pagination');
+  if (pages <= 1) { pg.style.display = 'none'; return; }
+  pg.style.display = 'flex';
+
+  let btns = '';
+  for (let i = 1; i <= pages; i++) {
+    btns += `<button class="page-btn${i === currentPage ? ' active' : ''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  pg.innerHTML = `
+    <div class="page-info">Showing ${start+1}–${Math.min(start+PAGE_SIZE,total)} of ${total}</div>
+    <div class="page-btns">
+      <button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>
+      ${btns}
+      <button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>›</button>
+    </div>`;
+}
+
+function goPage(p) {
+  const pages = Math.ceil(filteredBoards.length / PAGE_SIZE);
+  if (p < 1 || p > pages) return;
+  currentPage = p;
+  renderBoards();
+}
+
+// ── CREATE BOARD ──
+let boardLines = [];
+
+function openCreateBoardModal() {
+  boardLines = [{ text: '', fontSize: 80, fontFamily: 'Arial, sans-serif', color: '#ffffff', bold: false, italic: false, underline: false, align: 'center', letterSpacing: 0 }];
+  boardImageData = '';
+  boardVideoData = '';
+  document.getElementById('bm-width').value      = '';
+  document.getElementById('bm-height').value     = '';
+  document.getElementById('bm-pitch').value      = '10';
+  document.getElementById('bm-pitch-code').value = 'P10';
+  document.getElementById('bm-slug').value       = '';
+  document.getElementById('bm-type').value = 'text';
+  document.getElementById('bm-display-mode').value = 'led';
+  document.getElementById('bm-image-input').value = '';
+  document.getElementById('bm-video-input').value = '';
+  document.getElementById('bm-font-color').value = '#ffffff';
+  document.getElementById('bm-scroll-speed').value = '5';
+  document.getElementById('bm-led-pattern').value = 'rainbow';
+  document.getElementById('bm-led-primary').value = '#0078ff';
+  document.getElementById('bm-led-secondary').value = '#00c48c';
+  document.getElementById('bm-led-speed').value = '5';
+  document.getElementById('bm-video-progress').style.width = '0%';
+  setImagePreview('bm-image-preview', '', 'bm-width', 'bm-height');
+  renderSubadminOptions();
+  toggleCreateBoardType();
+  document.getElementById('board-modal-error').classList.remove('show');
+  renderBoardLines();
+  openModal('board-modal');
+}
+
+function toggleCreateBoardType() {
+  const type = document.getElementById('bm-type').value;
+  document.getElementById('bm-text-wrap').style.display = type === 'text' ? '' : 'none';
+  document.getElementById('bm-image-wrap').style.display = type === 'image' ? '' : 'none';
+  document.getElementById('bm-video-wrap').style.display = type === 'video' ? '' : 'none';
+  document.getElementById('bm-ledart-wrap').style.display = type === 'led-art' ? '' : 'none';
+}
+
+function toggleEditBoardType() {
+  const type = document.getElementById('ebm-type').value;
+  document.getElementById('ebm-text-wrap').style.display = type === 'text' ? '' : 'none';
+  document.getElementById('ebm-image-wrap').style.display = type === 'image' ? '' : 'none';
+  document.getElementById('ebm-video-wrap').style.display = type === 'video' ? '' : 'none';
+  document.getElementById('ebm-ledart-wrap').style.display = type === 'led-art' ? '' : 'none';
+}
+
+function handleCreateImageUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    setImagePreview('bm-image-preview', String(reader.result || ''), 'bm-width', 'bm-height');
+  };
+  reader.readAsDataURL(file);
+  uploadFile(file, 'image', 'bm-video-progress')
+    .then((url) => { boardImageData = url; })
+    .catch((err) => toast(err.message, 'error'));
+}
+
+function handleEditImageUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    setImagePreview('ebm-image-preview', String(reader.result || ''), 'ebm-width', 'ebm-height');
+  };
+  reader.readAsDataURL(file);
+  uploadFile(file, 'image', 'ebm-video-progress')
+    .then((url) => { editBoardImageData = url; })
+    .catch((err) => toast(err.message, 'error'));
+}
+
+function handleCreateVideoUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  uploadFile(file, 'video', 'bm-video-progress')
+    .then((url) => { boardVideoData = url; toast('Video uploaded'); })
+    .catch((err) => toast(err.message, 'error'));
+}
+
+function handleEditVideoUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  uploadFile(file, 'video', 'ebm-video-progress')
+    .then((url) => { editBoardVideoData = url; toast('Video uploaded'); })
+    .catch((err) => toast(err.message, 'error'));
+}
+
+function renderBoardLines() {
+  document.getElementById('bm-lines').innerHTML = boardLines.map((l, i) => `
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="text" class="form-input" value="${escH(l.text)}" placeholder="Line ${i+1} text"
+        oninput="boardLines[${i}].text = this.value" style="flex:1">
+      <input type="number" class="form-input" value="${l.fontSize}" min="10" max="500"
+        oninput="boardLines[${i}].fontSize = +this.value" style="width:70px" title="Font size (px)">
+      <input type="color" value="${l.color}" onchange="boardLines[${i}].color = this.value"
+        style="width:36px;height:36px;border:1px solid var(--border);border-radius:5px;cursor:pointer;background:var(--s2);padding:2px">
+      <select class="form-select" style="width:90px" onchange="boardLines[${i}].align = this.value">
+        <option value="left" ${l.align==='left'?'selected':''}>Left</option>
+        <option value="center" ${l.align==='center'?'selected':''}>Center</option>
+        <option value="right" ${l.align==='right'?'selected':''}>Right</option>
+      </select>
+      ${boardLines.length > 1 ? `<button class="btn btn-danger btn-sm btn-icon" onclick="removeBoardLine(${i})" title="Remove">✕</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function addBoardLine() {
+  boardLines.push({ text: '', fontSize: 80, fontFamily: 'Arial, sans-serif', color: '#ffffff', bold: false, italic: false, underline: false, align: 'center', letterSpacing: 0 });
+  renderBoardLines();
+}
+
+function removeBoardLine(i) {
+  boardLines.splice(i, 1);
+  renderBoardLines();
+}
+
+async function saveBoard() {
+  const errEl = document.getElementById('board-modal-error');
+  errEl.classList.remove('show');
+
+  const widthFt = parseFloat(document.getElementById('bm-width').value);
+  const heightFt = parseFloat(document.getElementById('bm-height').value);
+  const pixelPitch = parseFloat(document.getElementById('bm-pitch').value) || 10;
+  const pitchCode = document.getElementById('bm-pitch-code').value.trim() || 'P10';
+  const slug = document.getElementById('bm-slug').value.trim();
+  const type = document.getElementById('bm-type').value;
+  const displayMode = document.getElementById('bm-display-mode').value;
+
+  if (!widthFt || !heightFt) {
+    errEl.textContent = 'Width and height are required.';
+    errEl.classList.add('show');
+    return;
+  }
+  if (type === 'text' && !boardLines.some((l) => l.text.trim())) {
+    errEl.textContent = 'At least one text line is required.';
+    errEl.classList.add('show');
+    return;
+  }
+  if (type === 'image' && !boardImageData) {
+    errEl.textContent = 'Please upload an image.';
+    errEl.classList.add('show');
+    return;
+  }
+  if (type === 'video' && !boardVideoData) {
+    errEl.textContent = 'Please upload a video.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  const btn = document.getElementById('board-modal-save-btn');
+  const isExistingBoard = !!slug && allBoards.some((b) => b.slug === slug);
+  btn.disabled = true;
+  btn.textContent = isExistingBoard ? 'Updating...' : 'Creating...';
+
+  try {
+    const body = {
+      name: slug || `Board ${Date.now()}`,
+      type,
+      displayMode,
+      width: widthFt,
+      height: heightFt,
+      widthFt,
+      heightFt,
+      pixelPitch,
+      pitchCode,
+      textLines: type === 'text' ? boardLines.filter((l) => l.text.trim()) : [],
+      lines: type === 'text' ? boardLines.filter((l) => l.text.trim()) : [],
+      imageData: type === 'image' ? boardImageData : '',
+      videoData: type === 'video' ? boardVideoData : '',
+      scrollDirection: displayMode === 'scroll-right' ? 'right' : displayMode === 'static' ? 'static' : 'left',
+      scrollSpeed: Number(document.getElementById('bm-scroll-speed').value) || 5,
+      scrollLoop: true,
+      fontColor: document.getElementById('bm-font-color').value || '#ffffff',
+      ledArt: {
+        pattern: document.getElementById('bm-led-pattern').value,
+        primaryColor: document.getElementById('bm-led-primary').value,
+        secondaryColor: document.getElementById('bm-led-secondary').value,
+        speed: Number(document.getElementById('bm-led-speed').value) || 5
+      }
+    };
+    if (!isExistingBoard && slug) body.slug = slug;
+    if (currentUser?.role === 'admin') {
+      const assignedTo = document.getElementById('bm-assigned-to').value;
+      if (assignedTo) body.assignedTo = assignedTo;
+    }
+
+    const endpoint = isExistingBoard
+      ? `${API_BASE}/api/boards/${encodeURIComponent(slug)}`
+      : `${API_BASE}/api/boards`;
+    const method = isExistingBoard ? 'PUT' : 'POST';
+
+    const res = await fetch(endpoint, { method, headers: authHeaders(), body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) {
+      const debugMsg = data.debug
+        ? ` role=${data.debug.currentUserRole}, user=${data.debug.currentUserId}, assignedTo=${data.debug.boardAssignedTo}, subadminId=${data.debug.boardSubadminId}`
+        : '';
+      throw new Error((data.error || 'Update failed') + debugMsg);
+    }
+    const savedBoard = data.board || {};
+    const idx = allBoards.findIndex((b) => b.slug === savedBoard.slug);
+    if (idx >= 0) {
+      allBoards[idx] = savedBoard;
+    } else if (savedBoard.slug) {
+      allBoards.unshift(savedBoard);
+    }
+    filteredBoards = [...allBoards];
+    renderBoardStats();
+    renderBoards();
+    toast(isExistingBoard ? 'Board updated!' : 'Board created: ' + data.slug);
+    closeModal('board-modal');
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = isExistingBoard ? 'Update Board' : 'Create Board';
+  }
+}
+
+// ?????? EDIT BOARD ??????
+let editBoardLines = [];
+
+function openEditBoard(slug) {
+  const board = allBoards.find(b => b.slug === slug);
+  if (!board) return;
+  if (!canEditBoard(board)) {
+    toast('You cannot edit this board');
+    return;
+  }
+  editingBoardSlug = slug;
+  editBoardLines   = (board.textLines || board.lines || []).map(l => ({ ...l }));
+  editBoardImageData = board.imageData || '';
+  editBoardVideoData = board.videoData || '';
+
+  document.getElementById('ebm-width').value      = board.width || board.widthFt;
+  document.getElementById('ebm-height').value     = board.height || board.heightFt;
+  document.getElementById('ebm-pitch').value      = board.pixelPitch || 10;
+  document.getElementById('ebm-pitch-code').value = board.pitchCode || 'P10';
+  document.getElementById('ebm-type').value = board.type || (board.imageData ? 'image' : 'text');
+  document.getElementById('ebm-display-mode').value = board.displayMode || 'led';
+  document.getElementById('ebm-font-color').value = board.fontColor || '#ffffff';
+  document.getElementById('ebm-scroll-speed').value = board.scrollSpeed || 5;
+  document.getElementById('ebm-led-pattern').value = board.ledArt?.pattern || 'rainbow';
+  document.getElementById('ebm-led-primary').value = board.ledArt?.primaryColor || '#0078ff';
+  document.getElementById('ebm-led-secondary').value = board.ledArt?.secondaryColor || '#00c48c';
+  document.getElementById('ebm-led-speed').value = board.ledArt?.speed || 5;
+  document.getElementById('ebm-video-progress').style.width = editBoardVideoData ? '100%' : '0%';
+  setImagePreview('ebm-image-preview', resolveImageSrc(editBoardImageData), 'ebm-width', 'ebm-height');
+  renderSubadminOptions('', board.assignedTo?._id || board.assignedTo || '');
+  toggleEditBoardType();
+  document.getElementById('edit-board-error').classList.remove('show');
+
+  if (!editBoardLines.length) editBoardLines.push({ text: '', fontSize: 80, fontFamily: 'Arial, sans-serif', color: '#ffffff', bold: false, italic: false, underline: false, align: 'center', letterSpacing: 0 });
+  renderEditBoardLines();
+  openModal('edit-board-modal');
+}
+
+function renderEditBoardLines() {
+  document.getElementById('ebm-lines').innerHTML = editBoardLines.map((l, i) => `
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="text" class="form-input" value="${escH(l.text)}" placeholder="Line ${i+1} text"
+        oninput="editBoardLines[${i}].text = this.value" style="flex:1">
+      <input type="number" class="form-input" value="${l.fontSize||80}" min="10" max="500"
+        oninput="editBoardLines[${i}].fontSize = +this.value" style="width:70px" title="Font size">
+      <input type="color" value="${l.color||'#ffffff'}" onchange="editBoardLines[${i}].color = this.value"
+        style="width:36px;height:36px;border:1px solid var(--border);border-radius:5px;cursor:pointer;background:var(--s2);padding:2px">
+      <select class="form-select" style="width:90px" onchange="editBoardLines[${i}].align = this.value">
+        <option value="left" ${l.align==='left'?'selected':''}>Left</option>
+        <option value="center" ${(l.align==='center'||!l.align)?'selected':''}>Center</option>
+        <option value="right" ${l.align==='right'?'selected':''}>Right</option>
+      </select>
+      ${editBoardLines.length > 1 ? `<button class="btn btn-danger btn-sm btn-icon" onclick="removeEditBoardLine(${i})">✕</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function addEditBoardLine() {
+  editBoardLines.push({ text: '', fontSize: 80, fontFamily: 'Arial, sans-serif', color: '#ffffff', bold: false, italic: false, underline: false, align: 'center', letterSpacing: 0 });
+  renderEditBoardLines();
+}
+
+function removeEditBoardLine(i) {
+  editBoardLines.splice(i, 1);
+  renderEditBoardLines();
+}
+
+async function saveEditBoard() {
+  const errEl = document.getElementById('edit-board-error');
+  errEl.classList.remove('show');
+  const editingBoard = allBoards.find((b) => b.slug === editingBoardSlug);
+  if (!canEditBoard(editingBoard)) {
+    errEl.textContent = 'Not allowed to update this board.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  const widthFt    = parseFloat(document.getElementById('ebm-width').value);
+  const heightFt   = parseFloat(document.getElementById('ebm-height').value);
+  const pixelPitch = parseFloat(document.getElementById('ebm-pitch').value) || 10;
+  const pitchCode  = document.getElementById('ebm-pitch-code').value.trim() || 'P10';
+  const type = document.getElementById('ebm-type').value;
+  const displayMode = document.getElementById('ebm-display-mode').value;
+
+  if (!widthFt || !heightFt) { errEl.textContent = 'Width and height required.'; errEl.classList.add('show'); return; }
+  if (type === 'text' && !editBoardLines.some(l => l.text.trim())) { errEl.textContent = 'At least one text line is required.'; errEl.classList.add('show'); return; }
+  if (type === 'image' && !editBoardImageData) { errEl.textContent = 'Please upload an image.'; errEl.classList.add('show'); return; }
+  if (type === 'video' && !editBoardVideoData) { errEl.textContent = 'Please upload a video.'; errEl.classList.add('show'); return; }
+
+  try {
+    const body = {
+      type,
+      displayMode,
+      width: widthFt,
+      height: heightFt,
+      widthFt,
+      heightFt,
+      pixelPitch,
+      pitchCode,
+      textLines: type === 'text' ? editBoardLines.filter(l => l.text.trim()) : [],
+      lines: type === 'text' ? editBoardLines.filter(l => l.text.trim()) : [],
+      imageData: type === 'image' ? editBoardImageData : '',
+      videoData: type === 'video' ? editBoardVideoData : '',
+      scrollDirection: displayMode === 'scroll-right' ? 'right' : displayMode === 'static' ? 'static' : 'left',
+      scrollSpeed: Number(document.getElementById('ebm-scroll-speed').value) || 5,
+      scrollLoop: true,
+      fontColor: document.getElementById('ebm-font-color').value || '#ffffff',
+      ledArt: {
+        pattern: document.getElementById('ebm-led-pattern').value,
+        primaryColor: document.getElementById('ebm-led-primary').value,
+        secondaryColor: document.getElementById('ebm-led-secondary').value,
+        speed: Number(document.getElementById('ebm-led-speed').value) || 5
+      }
+    };
+    if (currentUser?.role === 'admin') body.assignedTo = document.getElementById('ebm-assigned-to').value || null;
+    const res  = await fetch(`${API_BASE}/api/boards/${editingBoardSlug}`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    const updated = data.board || {};
+    const idx = allBoards.findIndex((b) => b.slug === editingBoardSlug);
+    if (idx >= 0) {
+      allBoards[idx] = updated;
+      filteredBoards = [...allBoards];
+      renderBoardStats();
+      renderBoards();
+    }
+    toast('Board updated!');
+    closeModal('edit-board-modal');
+  } catch(e) {
+    errEl.textContent = e.message; errEl.classList.add('show');
+  }
+}
+
+// ── DELETE BOARD ──
+function deleteBoard(slug) {
+  confirmDelete('Delete Board', `This will permanently delete board <span class="confirm-bold">${escH(slug)}</span>. This cannot be undone.`, async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/boards/${slug}`, { method: 'DELETE', headers: authHeaders() });
+      if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
+      toast('Board deleted');
+      loadBoards();
+    } catch(e) { toast(e.message, 'error'); }
+  });
+}
+
+// ── COPY URL ──
+function copyURL(slug) {
+  const url = `${window.location.origin}/board/${slug}`;
+  navigator.clipboard.writeText(url).then(() => toast('URL copied!')).catch(() => toast('Could not copy', 'error'));
+}
+
+// ────────────────────────────────
+// ── USERS ──
+// ────────────────────────────────
+async function loadUsers() {
+  try {
+    const res  = await fetch(`${API_BASE}/api/users`, { headers: authHeaders() });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error);
+    allUsers = data.users || [];
+    subadmins = allUsers.filter((u) => u.role === 'subadmin' && u.isActive);
+    renderSubadminOptions();
+    renderUserStats();
+    renderUsers();
+  } catch(e) {
+    document.getElementById('users-tbody').innerHTML =
+      `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">⚠️</div><h3>Failed to load users</h3><p>${e.message}</p></div></td></tr>`;
+  }
+}
+
+function renderUserStats() {
+  const total   = allUsers.length;
+  const active  = allUsers.filter(u => u.isActive).length;
+  const admins  = allUsers.filter(u => u.role === 'admin').length;
+  const subs    = allUsers.filter(u => u.role === 'subadmin').length;
+  document.getElementById('stat-users-total').textContent  = total;
+  document.getElementById('stat-users-active').textContent = active;
+  document.getElementById('stat-users-admins').textContent = admins;
+  document.getElementById('stat-users-subs').textContent   = subs;
+  document.getElementById('nav-users-count').textContent   = total;
+}
+
+function filterUsers() {
+  const q      = document.getElementById('user-search').value.toLowerCase();
+  const role   = document.getElementById('user-role-filter').value;
+  const status = document.getElementById('user-status-filter').value;
+
+  const filtered = allUsers.filter(u => {
+    const matchQ  = !q || u.username?.toLowerCase().includes(q) || u.email?.toLowerCase().includes(q);
+    const matchR  = !role   || u.role === role;
+    const matchS  = !status || (status === 'active' ? u.isActive : !u.isActive);
+    return matchQ && matchR && matchS;
+  });
+
+  renderUsers(filtered);
+}
+
+function renderUsers(list = null) {
+  const users = list ?? allUsers;
+  const tbody = document.getElementById('users-tbody');
+  document.getElementById('users-count-label').textContent = users.length + ' user' + (users.length !== 1 ? 's' : '');
+
+  if (!users.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">👥</div><h3>No users found</h3><p>Try a different search or add a new user.</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="user-avatar" style="flex-shrink:0">${(u.username||'?')[0].toUpperCase()}</div>
+          <div class="td-main">${escH(u.username || '—')}</div>
+        </div>
+      </td>
+      <td class="td-muted">${escH(u.email)}</td>
+      <td>${u.role === 'admin' ? '<span class="badge badge-blue">Admin</span>' : '<span class="badge badge-orange">Sub-Admin</span>'}</td>
+      <td>${u.isActive ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-red">Inactive</span>'}</td>
+      <td class="td-muted">${fmtDate(u.createdAt)}</td>
+      <td>
+        <div class="table-actions">
+          <button class="btn btn-ghost btn-sm" onclick="openEditUser('${u._id}')" title="Edit">✏️ Edit</button>
+          ${u._id !== currentUser.id ? `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u._id}', '${escH(u.username||'user')}')">🗑</button>` : '<span class="td-muted" style="font-size:.7rem;padding:0 6px">You</span>'}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ── EDIT USER ──
+function openEditUser(id) {
+  const user = allUsers.find(u => u._id === id);
+  if (!user) return;
+  editingUserId = id;
+  document.getElementById('eum-username').value = user.username || '';
+  document.getElementById('eum-email').value    = user.email    || '';
+  document.getElementById('eum-role').value     = user.role     || 'subadmin';
+  document.getElementById('eum-active').value   = user.isActive ? 'true' : 'false';
+  document.getElementById('eum-password').value = '';
+  document.getElementById('edit-user-error').classList.remove('show');
+  openModal('edit-user-modal');
+}
+
+async function saveEditUser() {
+  const errEl = document.getElementById('edit-user-error');
+  errEl.classList.remove('show');
+  const username = document.getElementById('eum-username').value.trim();
+  const email    = document.getElementById('eum-email').value.trim();
+  const role     = document.getElementById('eum-role').value;
+  const isActive = document.getElementById('eum-active').value === 'true';
+  const password = document.getElementById('eum-password').value;
+
+  const body = { username, email, role, isActive };
+  if (password) body.password = password;
+
+  try {
+    const res  = await fetch(`${API_BASE}/api/users/${editingUserId}`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    toast('User updated!');
+    closeModal('edit-user-modal');
+    loadUsers();
+  } catch(e) {
+    errEl.textContent = e.message; errEl.classList.add('show');
+  }
+}
+
+// ── CREATE USER ──
+async function createUser() {
+  const errEl = document.getElementById('create-user-error');
+  const sucEl = document.getElementById('create-user-success');
+  errEl.classList.remove('show'); sucEl.classList.remove('show');
+
+  const username = document.getElementById('cu-username').value.trim();
+  const email    = document.getElementById('cu-email').value.trim();
+  const password = document.getElementById('cu-password').value;
+  const role     = document.getElementById('cu-role').value;
+
+  if (!username || !email || !password) { errEl.textContent = 'All fields are required.'; errEl.classList.add('show'); return; }
+
+  try {
+    const res  = await fetch(`${API_BASE}/api/auth/signup`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ username, email, password, role })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    sucEl.textContent = `✓ User "${username}" created successfully!`;
+    sucEl.classList.add('show');
+    document.getElementById('cu-username').value = '';
+    document.getElementById('cu-email').value    = '';
+    document.getElementById('cu-password').value = '';
+    loadUsers();
+  } catch(e) {
+    errEl.textContent = e.message; errEl.classList.add('show');
+  }
+}
+
+// ── DELETE USER ──
+function deleteUser(id, name) {
+  confirmDelete('Delete User', `This will permanently delete user <span class="confirm-bold">${escH(name)}</span>. This cannot be undone.`, async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/users/${id}`, { method: 'DELETE', headers: authHeaders() });
+      if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
+      toast('User deleted');
+      loadUsers();
+    } catch(e) { toast(e.message, 'error'); }
+  });
+}
+
+// ── HELPERS ──
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+}
+
+function escH(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

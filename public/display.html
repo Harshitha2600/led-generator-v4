@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LED Board Viewer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #000000;
+      --text-primary: #FFFFFF;
+      --accent: #0078FF;
+    }
+    * { box-sizing: border-box; }
+    
+    /* 1. ABSOLUTE FULL SCREEN LOCK (Nukes all margins/padding globally) */
+    html, body, .page {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      background: #000000 !important;
+      overflow: hidden !important;
+      font-family: Inter, sans-serif;
+    }
+
+    /* 2. CANVAS FORCED TO EDGES */
+    .canvas-wrapper {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      border: none !important;
+      border-radius: 0 !important;
+      aspect-ratio: auto !important; /* Kills any restriction */
+      margin: 0 !important;
+      padding: 0 !important;
+      z-index: 1;
+    }
+
+    /* --- MEDIA & TEXT FILLERS --- */
+    .canvas-fill, .text-stage, #ledArtCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      overflow: hidden;
+    }
+    .media-fill {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border: 0;
+    }
+    .text-stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+    .text-row {
+      flex: 1 1 0;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .marquee-text {
+      display: inline-block;
+      will-change: transform;
+      color: var(--line-color, #FFFFFF);
+      font-weight: 700;
+      line-height: 1;
+      padding: 0 .35em;
+      white-space: nowrap;
+    }
+    .marquee-text.scroll-left { animation: marquee-left var(--scroll-duration, 12s) linear var(--scroll-iteration, infinite); }
+    .marquee-text.scroll-right { animation: marquee-right var(--scroll-duration, 12s) linear var(--scroll-iteration, infinite); }
+    @keyframes marquee-left { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+    @keyframes marquee-right { from { transform: translateX(-100vw); } to { transform: translateX(100%); } }
+
+    /* --- UI CONTROLS (DEFAULT: HIDDEN) --- */
+    .controls, .info-strip {
+      display: none !important;
+    }
+
+    /* --- UI CONTROLS (PREVIEW MODE: FLOATING) --- */
+    body.preview-mode .controls {
+      display: flex !important;
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      border-radius: 12px;
+      padding: 12px 20px;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    body.preview-mode .info-strip {
+      display: grid !important;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: 90%;
+      max-width: 800px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      border-radius: 12px;
+      padding: 12px 24px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      align-items: center;
+    }
+
+    /* Small internal UI styling */
+    .segmented { display: inline-flex; border: 1px solid #DDE6F5; border-radius: 8px; overflow: hidden; background: #FFFFFF; }
+    .segmented button, .copy-btn { height: 34px; border: 0; border-right: 1px solid #DDE6F5; background: #FFFFFF; color: #0D1B2A; padding: 0 12px; font-weight: 500; cursor: pointer; }
+    .segmented button:last-child { border-right: 0; }
+    .segmented button.active { background: #EEF4FF; color: var(--accent); }
+    .control-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: #5A6A82; font-weight: 500; }
+    input[type="range"] { accent-color: var(--accent); }
+    .info-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: #5A6A82; font-weight: 500; }
+    .info-value { margin-top: 3px; font-size: 14px; color: #0D1B2A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .info-value.slug { color: var(--accent); font-family: "JetBrains Mono", monospace; font-weight: 500; }
+    .copy-btn { width: 100%; border: 1px solid #B5D4F4; border-radius: 8px; background: #EEF4FF; color: var(--accent); }
+    
+    .toast {
+      position: fixed; right: 24px; top: 24px; 
+      background: #E0FFF5; border: 1px solid #6EE7B7; color: #065F46; border-radius: 10px; padding: 10px 14px;
+      opacity: 0; transform: translateY(-8px); transition: .18s ease; pointer-events: none; z-index: 9999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    
+    @media (max-width: 760px) {
+      body.preview-mode .controls { flex-direction: column; align-items: stretch; bottom: 180px; }
+      body.preview-mode .segmented { width: 100%; }
+      body.preview-mode .segmented button { flex: 1; }
+      body.preview-mode .info-strip { grid-template-columns: 1fr; bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section id="canvasWrapper" class="canvas-wrapper">
+      <div id="stage" class="canvas-fill"></div>
+    </section>
+
+    <section id="controls" class="controls">
+      <div>
+        <div class="control-label">Direction</div>
+        <div class="segmented">
+          <button type="button" data-direction="right">Left to Right</button>
+          <button type="button" data-direction="left">Right to Left</button>
+          <button type="button" data-direction="static">Static</button>
+        </div>
+      </div>
+      <label>
+        <div class="control-label">Speed</div>
+        <input id="speedControl" type="range" min="1" max="10" value="5">
+      </label>
+      <label>
+        <div class="control-label">Loop</div>
+        <input id="loopControl" type="checkbox" checked>
+      </label>
+    </section>
+
+    <section class="info-strip">
+      <div><div class="info-label">Board</div><div id="infoSlug" class="info-value slug">-</div></div>
+      <div><div class="info-label">Type</div><div id="infoType" class="info-value">-</div></div>
+      <div><div class="info-label">Size</div><div id="infoSize" class="info-value">-</div></div>
+      <button id="copyLink" type="button" class="copy-btn">Copy Link</button>
+    </section>
+  </main>
+  <div id="toast" class="toast">Updated</div>
+
+  <script>
+    const slugFromPath = (window.location.pathname.match(/^\/board\/([^/]+)$/) || [])[1] || '';
+    const isPreview = new URLSearchParams(window.location.search).get('preview') === '1';
+    
+    // --- MODE TOGGLE LOGIC ---
+    if (isPreview) {
+      document.body.classList.add('preview-mode');
+    }
+
+    const wrapper = document.getElementById('canvasWrapper');
+    const stage = document.getElementById('stage');
+    const controls = document.getElementById('controls');
+    const toast = document.getElementById('toast');
+    const speedControl = document.getElementById('speedControl');
+    const loopControl = document.getElementById('loopControl');
+    let boardData = null;
+    let lastUpdatedAt = '';
+    let ledAnimationFrame = 0;
+    let controlSaveTimer = 0;
+
+    function resolveMediaSrc(value) {
+      const raw = String(value || '').trim().replace(/\\/g, '/');
+      if (!raw) return '';
+      if (/^(data:|https?:\/\/|\/)/i.test(raw)) return raw;
+      const parts = raw.split('/').filter(Boolean);
+      const uploadsIndex = parts.findIndex((part) => part.toLowerCase() === 'uploads');
+      const relativeParts = uploadsIndex >= 0 ? parts.slice(uploadsIndex + 1) : parts;
+      return `/uploads/${relativeParts.map(encodeURIComponent).join('/')}`;
+    }
+
+    function normalizeBoard(raw) {
+      const linesRaw = raw.textLines || raw.lines || [];
+      const rawType = ['image', 'video', 'led-art'].includes(String(raw.type)) ? String(raw.type) : 'text';
+      const imageUrl = resolveMediaSrc(raw.imageUrl || raw.imageData);
+      const videoUrl = resolveMediaSrc(raw.videoUrl || raw.videoData);
+      const type = rawType === 'image' && !imageUrl ? 'text' : rawType === 'video' && !videoUrl ? 'text' : rawType;
+      return {
+        slug: raw.slug || slugFromPath || '',
+        type,
+        displayMode: raw.displayMode || 'led',
+        widthFt: Number(raw.width || raw.boardW || raw.widthFt) || 8,
+        heightFt: Number(raw.height || raw.boardH || raw.heightFt) || 4,
+        pixelPitch: Number(raw.pitch || raw.pixelPitch) || 10,
+        updatedAt: raw.updatedAt || '',
+        imageUrl,
+        videoUrl,
+        lines: linesRaw.length ? linesRaw.map((line) => ({
+          text: String(line.text || ''),
+          color: line.color || raw.fontColor || '#FFFFFF',
+        })) : [{ text: '', color: raw.fontColor || '#FFFFFF' }],
+        scrollDirection: raw.scrollDirection || (raw.displayMode === 'scroll-right' ? 'right' : raw.displayMode === 'static' ? 'static' : 'left'),
+        scrollSpeed: Math.max(1, Math.min(10, Number(raw.scrollSpeed) || Number(raw.animSpeed) || 5)),
+        scrollLoop: raw.scrollLoop !== false,
+        fontColor: raw.fontColor || '#FFFFFF',
+        ledArt: {
+          pattern: raw.ledArt?.pattern || 'rainbow',
+          primaryColor: raw.ledArt?.primaryColor || '#0078ff',
+          secondaryColor: raw.ledArt?.secondaryColor || '#00c48c',
+          speed: Math.max(1, Math.min(10, Number(raw.ledArt?.speed) || 5)),
+          imageData: resolveMediaSrc(raw.ledArt?.imageData || ''),
+        },
+      };
+    }
+
+    function speedToDuration(speed) {
+      if (speed <= 1) return 30;
+      if (speed >= 10) return 4;
+      return 30 - ((speed - 1) * (26 / 9));
+    }
+
+    function renderImage(board) {
+      const src = board.imageUrl;
+      stage.innerHTML = src
+        ? `<img src="${src}" style="width: 100%; height: 100%; object-fit: cover; display: block; margin: 0; padding: 0; border: none;" alt="Board image">`
+        : '<div class="canvas-fill"></div>';
+    }
+
+    function renderVideo(board) {
+      const src = board.videoUrl;
+      stage.innerHTML = src
+        ? `<video src="${src}" autoplay muted loop playsinline ${isPreview ? 'controls' : ''} style="width: 100%; height: 100%; object-fit: cover; display: block; margin: 0; padding: 0; border: none;"></video>`
+        : '<div class="canvas-fill"></div>';
+    }
+
+    function renderText(board) {
+      stage.innerHTML = '<div class="text-stage" id="textStage" style="width: 100%; height: 100%; background: #000000; display: flex; flex-direction: column;"></div>';
+      const textStage = document.getElementById('textStage');
+      const lines = board.lines.filter((line) => line.text.trim()) || [];
+      const activeLines = lines.length ? lines : [{ text: '', color: board.fontColor }];
+      const direction = board.scrollDirection || 'left';
+      const duration = `${speedToDuration(board.scrollSpeed)}s`;
+      const iteration = board.scrollLoop ? 'infinite' : '1';
+
+      activeLines.forEach((line) => {
+        const row = document.createElement('div');
+        row.className = 'text-row';
+        row.style.width = '100%';
+        row.style.flex = '1 1 0';
+        row.style.display = 'flex';
+        row.style.justifyContent = direction === 'static' ? 'center' : 'flex-start';
+        row.style.alignItems = 'center';
+        row.style.overflow = direction === 'static' ? 'hidden' : 'visible';
+        
+        const span = document.createElement('span');
+        span.className = 'marquee-text';
+        span.textContent = line.text;
+        span.style.setProperty('--line-color', line.color || board.fontColor || '#FFFFFF');
+        span.style.setProperty('--scroll-duration', duration);
+        span.style.setProperty('--scroll-iteration', iteration);
+        span.style.whiteSpace = 'nowrap';
+        span.style.lineHeight = '1.05'; 
+        span.style.margin = '0';
+        span.style.padding = '0 1vw';
+
+        if (direction === 'left') span.classList.add('scroll-left');
+        if (direction === 'right') span.classList.add('scroll-right');
+        
+        row.appendChild(span);
+        textStage.appendChild(row);
+      });
+      
+      resizeText();
+    }
+
+    function resizeText() {
+      const textStage = document.getElementById('textStage');
+      if (!textStage) return;
+      const rows = Array.from(textStage.querySelectorAll('.text-row'));
+      if (!rows.length) return;
+      
+      const wrapperHeight = wrapper.clientHeight;
+      const wrapperWidth = wrapper.clientWidth;
+      const rowHeight = wrapperHeight / rows.length;
+
+      rows.forEach((row) => {
+        const span = row.querySelector('.marquee-text');
+        if (!span) return;
+        
+        const isStatic = !span.classList.contains('scroll-left') && !span.classList.contains('scroll-right');
+        
+        let min = 10;
+        let max = 2000;
+        let bestFit = min;
+
+        while (min <= max) {
+          let mid = Math.floor((min + max) / 2);
+          span.style.fontSize = `${mid}px`;
+
+          let fitsHeight = span.scrollHeight <= (rowHeight * 0.95); 
+          let fitsWidth = isStatic ? (span.scrollWidth <= (wrapperWidth * 0.98)) : true; 
+
+          if (fitsHeight && fitsWidth) {
+            bestFit = mid;
+            min = mid + 1; 
+          } else {
+            max = mid - 1; 
+          }
+        }
+        
+        span.style.fontSize = `${bestFit}px`;
+      });
+    }
+
+    function hexToRgb(hex) {
+      const h = String(hex || '#0078ff').replace('#', '');
+      return {
+        r: parseInt(h.slice(0, 2), 16) || 0,
+        g: parseInt(h.slice(2, 4), 16) || 0,
+        b: parseInt(h.slice(4, 6), 16) || 0,
+      };
+    }
+
+    function rgbString(rgb, alpha = 1) {
+      return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+    }
+
+    function drawLedArtFrame(canvas, board, startedAt) {
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      const cols = Math.max(1, Math.round((board.widthFt * 304.8) / board.pixelPitch));
+      const rows = Math.max(1, Math.round((board.heightFt * 304.8) / board.pixelPitch));
+      const cellW = w / cols;
+      const cellH = h / rows;
+      const radius = Math.max(1, Math.min(cellW, cellH) * 0.4);
+      const t = ((performance.now() - startedAt) / 1000) * (board.ledArt.speed / 5);
+      const primary = hexToRgb(board.ledArt.primaryColor);
+      const secondary = hexToRgb(board.ledArt.secondaryColor);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          let color = primary;
+          let alpha = 1;
+          const wave = (Math.sin((x / cols) * Math.PI * 2 + t * 2) + 1) / 2;
+          if (board.ledArt.pattern === 'rainbow') {
+            ctx.fillStyle = `hsl(${(x / cols) * 360 + t * 80}, 95%, 58%)`;
+          } else if (board.ledArt.pattern === 'wave') {
+            color = wave > .5 ? primary : secondary;
+            alpha = .45 + wave * .55;
+            ctx.fillStyle = rgbString(color, alpha);
+          } else if (board.ledArt.pattern === 'pulse') {
+            alpha = .25 + ((Math.sin(t * 3) + 1) / 2) * .75;
+            ctx.fillStyle = rgbString(primary, alpha);
+          } else {
+            ctx.fillStyle = rgbString(primary, 1);
+          }
+          ctx.beginPath();
+          ctx.arc(x * cellW + cellW / 2, y * cellH + cellH / 2, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ledAnimationFrame = requestAnimationFrame(() => drawLedArtFrame(canvas, board, startedAt));
+    }
+
+    function renderLedArt(board) {
+      stage.innerHTML = '<canvas id="ledArtCanvas"></canvas>';
+      const canvas = document.getElementById('ledArtCanvas');
+      cancelAnimationFrame(ledAnimationFrame);
+      drawLedArtFrame(canvas, board, performance.now());
+    }
+
+    function renderBoard(board, live = false) {
+      boardData = board;
+      cancelAnimationFrame(ledAnimationFrame);
+      
+      if (board.type === 'image') renderImage(board);
+      else if (board.type === 'video') renderVideo(board);
+      else if (board.type === 'led-art') renderLedArt(board);
+      else renderText(board);
+
+      if(document.getElementById('infoSlug')) document.getElementById('infoSlug').textContent = board.slug || 'latest';
+      if(document.getElementById('infoType')) document.getElementById('infoType').textContent = board.type.toUpperCase();
+      if(document.getElementById('infoSize')) document.getElementById('infoSize').textContent = `${board.widthFt}ft x ${board.heightFt}ft - P${board.pixelPitch}`;
+      
+      if(isPreview) {
+        controls.classList.toggle('show', board.type === 'text');
+        syncControls(board);
+      }
+      if (live) showToast('Updated');
+    }
+
+    function syncControls(board) {
+      if(speedControl) speedControl.value = board.scrollSpeed;
+      if(loopControl) loopControl.checked = board.scrollLoop;
+      document.querySelectorAll('[data-direction]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.direction === board.scrollDirection);
+      });
+    }
+
+    function showToast(message) {
+      if(!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    async function fetchBoard() {
+      const endpoint = slugFromPath ? `/api/board/${encodeURIComponent(slugFromPath)}` : '/api/board';
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Board not found');
+      const payload = await res.json();
+      return normalizeBoard(payload.board || payload);
+    }
+
+    async function pollBoard() {
+      try {
+        const next = await fetchBoard();
+        const changed = lastUpdatedAt && next.updatedAt && next.updatedAt !== lastUpdatedAt;
+        if (!lastUpdatedAt || changed) {
+          lastUpdatedAt = next.updatedAt || String(Date.now());
+          renderBoard(next, changed);
+        }
+      } catch (_err) {}
+    }
+
+    function authHeaders() {
+      const token = localStorage.getItem('led_app_token') || localStorage.getItem('led_admin_token');
+      return token
+        ? { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }
+        : { 'Content-Type': 'application/json' };
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem('led_app_token') || localStorage.getItem('led_admin_token');
+    }
+
+    function persistPreviewControls() {
+      if (!isPreview || !boardData || !boardData.slug || !getAuthToken()) return;
+      clearTimeout(controlSaveTimer);
+      controlSaveTimer = setTimeout(async () => {
+        try {
+          const displayMode = boardData.scrollDirection === 'right'
+            ? 'scroll-right'
+            : boardData.scrollDirection === 'static'
+            ? 'static'
+            : 'scroll-left';
+          await fetch(`/api/boards/${encodeURIComponent(boardData.slug)}`, {
+            method: 'PUT',
+            headers: authHeaders(),
+            body: JSON.stringify({
+              displayMode,
+              scrollDirection: boardData.scrollDirection,
+              scrollSpeed: boardData.scrollSpeed,
+              scrollLoop: boardData.scrollLoop,
+            }),
+          });
+        } catch (_err) {}
+      }, 350);
+    }
+
+    const resizeObserver = new ResizeObserver(() => resizeText());
+    resizeObserver.observe(wrapper);
+    window.addEventListener('resize', resizeText);
+    
+    if(document.getElementById('copyLink')) {
+      document.getElementById('copyLink').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        await navigator.clipboard.writeText(window.location.href);
+        if (!button) return;
+        button.textContent = 'Copied!';
+        setTimeout(() => {
+          button.textContent = 'Copy Link';
+        }, 1200);
+      });
+    }
+    document.querySelectorAll('[data-direction]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!boardData) return;
+        boardData.scrollDirection = btn.dataset.direction;
+        renderText(boardData);
+        syncControls(boardData);
+        persistPreviewControls();
+      });
+    });
+    if(speedControl) {
+      speedControl.addEventListener('input', () => {
+        if (!boardData) return;
+        boardData.scrollSpeed = Number(speedControl.value) || 5;
+        renderText(boardData);
+        syncControls(boardData);
+        persistPreviewControls();
+      });
+    }
+    if(loopControl) {
+      loopControl.addEventListener('change', () => {
+        if (!boardData) return;
+        boardData.scrollLoop = loopControl.checked;
+        renderText(boardData);
+        syncControls(boardData);
+        persistPreviewControls();
+      });
+    }
+
+    pollBoard();
+    setInterval(pollBoard, 3000);
+  </script>
+</body>
+</html>

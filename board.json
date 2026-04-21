@@ -1,0 +1,15 @@
+{
+  "lines": [
+    { "text": "WELCOME", "color": "#ffffff" },
+    { "text": "TO", "color": "#ffff00" },
+    { "text": "LED BOARD", "color": "#00ffff" },
+    { "text": "LIVE SYNC", "color": "#00ff66" }
+  ],
+  "pitch": 10,
+  "ledOn": "#ff3b3b",
+  "ledOff": "#0f0f0f",
+  "anim": "static",
+  "animSpeed": 4,
+  "boardW": 8,
+  "boardH": 4
+}
